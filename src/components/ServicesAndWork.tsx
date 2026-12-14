@@ -1,0 +1,514 @@
+import { useEffect, useState } from 'react';
+import {
+  ArrowUpRight,
+  ExternalLink,
+  Image as ImageIcon,
+  Link2,
+  Maximize2,
+  X,
+} from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  getSafeHref,
+  getSafeImageSrc,
+  getYouTubeEmbedUrl,
+  type ServiceWithWork,
+  type WorkProjectSlot,
+} from '../data/siteContent';
+
+import serviceWebsiteDesignImg from '../assets/images/service_website_design_fast.webp';
+import serviceSalesFunnelImg from '../assets/images/service_sales_funnel_fast.webp';
+import serviceGoogleProfileImg from '../assets/images/service_google_profile_fast.webp';
+import serviceEcommerceStoreImg from '../assets/images/service_ecommerce_store_fast.webp';
+import serviceDigitalMarketingImg from '../assets/images/service_digital_marketing_fast.webp';
+
+const SERVICE_VISUALS: Record<string, { src: string; alt: string }> = {
+  'website-design': {
+    src: serviceWebsiteDesignImg,
+    alt: 'Laptop and smartphone side by side displaying a clean modern business website homepage',
+  },
+  'sales-funnel': {
+    src: serviceSalesFunnelImg,
+    alt: 'Focused single-offer booking and lead capture sales page displayed on a laptop',
+  },
+  'google-business-profile': {
+    src: serviceGoogleProfileImg,
+    alt: 'Customer holding a phone outdoors looking at a local business map pin, five-star reviews, and call button',
+  },
+  ecommerce: {
+    src: serviceEcommerceStoreImg,
+    alt: 'Tablet and smartphone displaying an online store product catalog and secure checkout next to packed orders',
+  },
+  'digital-marketing': {
+    src: serviceDigitalMarketingImg,
+    alt: 'Bright workstation displaying social campaign visuals and growing customer inquiry charts',
+  },
+};
+
+const SERVICE_VISUAL_ENTRIES = Object.entries(SERVICE_VISUALS);
+
+interface ServicesAndWorkProps {
+  services: ServiceWithWork[];
+  onSelectService: (serviceValue: string) => void;
+}
+
+export function ServicesAndWork({ services, onSelectService }: ServicesAndWorkProps) {
+  const [activeServiceId, setActiveServiceId] = useState<string>(services[0]?.id ?? '');
+  const [previewSlot, setPreviewSlot] = useState<WorkProjectSlot | null>(null);
+
+  const activeService =
+    services.find((service) => service.id === activeServiceId) ?? services[0];
+
+  // Preload and pre-decode all service visuals on mount so tab switches are instantaneous
+  useEffect(() => {
+    const urls = new Set<string>(SERVICE_VISUAL_ENTRIES.map(([, visual]) => visual.src));
+    for (const service of services) {
+      for (const slot of service.workSlots) {
+        const safe = getSafeImageSrc(slot.imageUrl);
+        if (safe) urls.add(safe);
+      }
+    }
+
+    urls.forEach((src) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {});
+      }
+    });
+  }, [services]);
+
+  useEffect(() => {
+    if (!previewSlot) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPreviewSlot(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [previewSlot]);
+
+  if (!activeService) return null;
+
+  return (
+    <section
+      id="services-work"
+      aria-labelledby="services-work-heading"
+      className="py-10 sm:py-16 border-b border-[#DCD9CF]"
+    >
+      <span id="services" className="sr-only" aria-hidden="true" />
+      <span id="work" className="sr-only" aria-hidden="true" />
+
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 sm:gap-4"
+        >
+          <div className="max-w-2xl">
+            <p className="text-xs sm:text-sm font-semibold text-[#3B5E0B]">How I Help Your Business</p>
+            <h2
+              id="services-work-heading"
+              className="mt-1.5 font-display text-2xl sm:text-4xl font-semibold tracking-tight text-[#171815] text-balance"
+            >
+              Pick what you need—and see the work behind it
+            </h2>
+          </div>
+          <p className="text-sm text-[#4D5048] max-w-md leading-relaxed">
+            Tap any of the five services below to see how it helps your business win customers,
+            along with project pictures and direct links you can inspect.
+          </p>
+        </motion.div>
+
+        {/* Mobile-friendly horizontal snap-scrollable service tabs */}
+        <p className="mt-4 sm:hidden text-xs font-medium text-[#6C7066]">
+          Swipe &amp; tap a service ({activeService.number} of 0{services.length})
+        </p>
+        <div
+          role="tablist"
+          aria-label="SpeedServ services and work samples"
+          className="mt-2 sm:mt-6 -mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1"
+        >
+          {services.map((service) => {
+            const isSelected = service.id === activeService.id;
+            return (
+              <button
+                key={service.id}
+                role="tab"
+                type="button"
+                id={`tab-${service.id}`}
+                aria-selected={isSelected}
+                aria-controls={`panel-${service.id}`}
+                onClick={(e) => {
+                  setActiveServiceId(service.id);
+                  e.currentTarget.scrollIntoView({
+                    behavior: 'smooth',
+                    inline: 'center',
+                    block: 'nearest',
+                  });
+                }}
+                className={`relative snap-center inline-flex items-center gap-2 px-4 py-2.5 rounded-xl sm:rounded-lg text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 min-h-[44px] border ${
+                  isSelected
+                    ? 'text-white border-[#171815]'
+                    : 'bg-white text-[#171815] border-[#DCD9CF] hover:bg-[#ECEAE3]'
+                }`}
+              >
+                {isSelected && (
+                  <motion.span
+                    layoutId="active-service-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    className="absolute inset-0 rounded-xl sm:rounded-lg bg-[#171815]"
+                    aria-hidden="true"
+                  />
+                )}
+                <span
+                  className={`relative z-10 tabular-nums text-xs ${
+                    isSelected ? 'text-[#A3E635]' : 'text-[#3B5E0B]'
+                  }`}
+                >
+                  {service.number}
+                </span>
+                <span className="relative z-10">{service.shortTabLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Instant-switch active service panel (images remain pre-mounted in DOM for zero delay) */}
+        <div
+          role="tabpanel"
+          id={`panel-${activeService.id}`}
+          aria-labelledby={`tab-${activeService.id}`}
+          className="mt-4 sm:mt-5 rounded-2xl border border-[#DCD9CF] bg-white p-4 sm:p-8"
+        >
+          {/* Service explanation + persistent pre-mounted visual showcase + direct inquiry CTA */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-center pb-6 border-b border-[#ECEAE3]">
+            <motion.div
+              key={activeService.id}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-7"
+            >
+              <p className="text-xs font-semibold text-[#3B5E0B] tabular-nums">
+                Service {activeService.number} of 0{services.length}
+              </p>
+              <h3 className="mt-1 font-display text-xl sm:text-2xl font-semibold text-[#171815] text-balance">
+                {activeService.title}
+              </h3>
+              <p className="mt-2.5 text-sm sm:text-base text-[#171815] leading-relaxed">
+                {activeService.plainSummary}
+              </p>
+              <p className="mt-1.5 text-sm text-[#4D5048] leading-relaxed">
+                {activeService.howItHelps}
+              </p>
+
+              <div className="mt-5">
+                <motion.a
+                  href="#contact"
+                  onClick={() => onSelectService(activeService.selectValue)}
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ duration: 0.15 }}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-[#171815] bg-[#A3E635] hover:bg-[#93D826] rounded-xl sm:rounded-lg transition-colors duration-150 whitespace-nowrap min-h-[48px]"
+                >
+                  <span>Inquire about {activeService.shortTabLabel.toLowerCase()}</span>
+                  <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                </motion.a>
+              </div>
+            </motion.div>
+
+            <div className="lg:col-span-5">
+              <div className="relative aspect-[16/9] rounded-xl overflow-hidden border border-[#DCD9CF] bg-[#ECEAE3]">
+                {SERVICE_VISUAL_ENTRIES.map(([serviceId, visual], idx) => {
+                  const isCurrent = serviceId === activeService.id;
+                  return (
+                    <img
+                      key={serviceId}
+                      src={visual.src}
+                      alt={visual.alt}
+                      aria-hidden={!isCurrent}
+                      loading="eager"
+                      decoding="async"
+                      fetchPriority={idx === 0 ? 'high' : 'auto'}
+                      referrerPolicy="no-referrer"
+                      className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-150 ${
+                        isCurrent ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Paired Picture + Project Link cards */}
+          <div className="mt-5 sm:mt-6 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+            {activeService.workSlots.map((slot, index) => {
+              const safeProjectUrl = getSafeHref(slot.projectUrl, '');
+              const safeImage = getSafeImageSrc(slot.imageUrl);
+              const hasLiveLink = safeProjectUrl.startsWith('http') || safeProjectUrl.startsWith('/');
+
+              return (
+                <motion.article
+                  key={slot.id}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: 0.16,
+                    delay: index * 0.03,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  whileHover={{ y: -3 }}
+                  className="flex flex-col justify-between rounded-xl border border-[#DCD9CF] bg-[#F7F6F2] overflow-hidden"
+                >
+                    <div>
+                      <div className="aspect-[16/10] bg-[#ECEAE3] border-b border-[#DCD9CF] relative flex items-center justify-center p-3 sm:p-4 overflow-hidden">
+                        {safeImage ? (
+                          hasLiveLink ? (
+                            <a
+                              href={safeProjectUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`${slot.projectLinkLabel} — ${slot.clientPlaceholder}`}
+                              className="block w-full h-full rounded-lg overflow-hidden group"
+                            >
+                              <img
+                                src={safeImage}
+                                alt={`${slot.slotTitle} for ${activeService.title}`}
+                                loading="eager"
+                                decoding="async"
+                                referrerPolicy="no-referrer"
+                                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                              />
+                            </a>
+                          ) : (
+                            <img
+                              src={safeImage}
+                              alt={`${slot.slotTitle} for ${activeService.title}`}
+                              loading="eager"
+                              decoding="async"
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-cover rounded-lg"
+                            />
+                          )
+                        ) : slot.videoUrl ? (
+                          <video
+                            controls
+                            playsInline
+                            preload="metadata"
+                            className="w-full h-full object-cover rounded-lg bg-[#171815]"
+                          >
+                            <source src={getSafeHref(slot.videoUrl, '')} />
+                            Your browser does not support video playback.
+                          </video>
+                        ) : (
+                          <div className="w-full h-full rounded-lg border border-dashed border-[#B6B2A4] bg-white/85 flex flex-col items-center justify-center p-4 text-center">
+                            <ImageIcon className="w-7 h-7 text-[#3B5E0B] mb-2" aria-hidden="true" />
+                            <p className="text-sm font-semibold text-[#171815]">
+                              {slot.imagePlaceholderLabel}
+                            </p>
+                            <p className="mt-1 text-xs text-[#4D5048] max-w-[30ch]">
+                              {slot.imageInstructions}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="p-4 sm:p-5">
+                        <p className="text-xs font-medium text-[#3B5E0B]">{slot.slotTitle}</p>
+
+                        <h4 className="mt-1.5 font-display text-lg font-semibold text-[#171815]">
+                          {slot.clientPlaceholder}
+                        </h4>
+
+                        <p className="mt-2 text-sm text-[#4D5048] leading-relaxed">
+                          {slot.descriptionPlaceholder}
+                        </p>
+
+                        <div className="mt-4 rounded-lg border border-[#DCD9CF] bg-white px-3.5 sm:px-4 py-3">
+                          <div className="flex items-center gap-2 text-xs font-semibold text-[#6C7066]">
+                            <Link2 className="w-3.5 h-3.5 text-[#3B5E0B]" aria-hidden="true" />
+                            <span>Project / Video Link</span>
+                          </div>
+                          {hasLiveLink ? (
+                            <a
+                              href={safeProjectUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#171815] hover:text-[#3B5E0B] underline underline-offset-4 decoration-[#A3E635] decoration-2 break-all transition-colors min-h-[36px]"
+                            >
+                              <span>{slot.projectLinkLabel}</span>
+                              <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            </a>
+                          ) : (
+                            <p className="mt-1 text-xs sm:text-sm font-medium text-[#4D5048] break-words">
+                              {slot.projectLinkPlaceholder}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="mt-4 pt-3 border-t border-[#DCD9CF]">
+                          <p className="text-xs font-semibold text-[#171815]">Outcome</p>
+                          <p className="mt-1 text-sm text-[#4D5048] leading-relaxed">
+                            {slot.outcomePlaceholder}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="px-4 sm:px-5 pb-4 sm:pb-5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+                      {hasLiveLink ? (
+                        <motion.a
+                          href={safeProjectUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          whileTap={{ scale: 0.97 }}
+                          className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#171815] bg-[#A3E635] hover:bg-[#93D826] rounded-lg transition-colors min-h-[44px] whitespace-nowrap"
+                        >
+                          <span>{slot.projectLinkLabel}</span>
+                          <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        </motion.a>
+                      ) : (
+                        <span className="text-xs text-[#6C7066]">
+                          Update inside Owner Admin
+                        </span>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => setPreviewSlot(slot)}
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-[#DCD9CF] sm:border-0 bg-white sm:bg-transparent min-h-[44px] text-xs sm:text-sm font-semibold text-[#171815] hover:text-[#3B5E0B] transition-colors whitespace-nowrap"
+                      >
+                        <Maximize2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>Preview card</span>
+                      </button>
+                    </div>
+                  </motion.article>
+                );
+              })}
+            </div>
+        </div>
+      </div>
+
+      {/* Animated Modal / Mobile Bottom-Sheet preview */}
+      <AnimatePresence>
+        {previewSlot && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="media-modal-title"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#171815]/65 backdrop-blur-xs"
+            onClick={() => setPreviewSlot(null)}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 24 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              className="w-full max-w-2xl rounded-t-3xl sm:rounded-2xl bg-white border border-[#DCD9CF] p-5 sm:p-8 shadow-xl max-h-[90dvh] overflow-y-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div
+                aria-hidden="true"
+                className="sm:hidden w-10 h-1 rounded-full bg-[#DCD9CF] mx-auto mb-4"
+              />
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-xs font-semibold text-[#3B5E0B]">{previewSlot.slotTitle}</p>
+                  <h3
+                    id="media-modal-title"
+                    className="mt-1 font-display text-xl sm:text-2xl font-semibold text-[#171815]"
+                  >
+                    {previewSlot.clientPlaceholder}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPreviewSlot(null)}
+                  aria-label="Close project preview"
+                  className="inline-flex items-center justify-center w-11 h-11 rounded-lg border border-[#DCD9CF] text-[#171815] hover:bg-[#ECEAE3] transition-colors shrink-0"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="mt-5 aspect-[16/9] rounded-xl border border-dashed border-[#B6B2A4] bg-[#F7F6F2] flex flex-col items-center justify-center p-4 sm:p-6 text-center overflow-hidden">
+                {getYouTubeEmbedUrl(previewSlot.projectUrl) ? (
+                  <iframe
+                    src={getYouTubeEmbedUrl(previewSlot.projectUrl) ?? undefined}
+                    title={previewSlot.slotTitle}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="w-full h-full rounded-lg border-0"
+                  />
+                ) : getSafeImageSrc(previewSlot.imageUrl) ? (
+                  <img
+                    src={getSafeImageSrc(previewSlot.imageUrl)}
+                    alt={previewSlot.slotTitle}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-contain"
+                  />
+                ) : previewSlot.videoUrl ? (
+                  <video
+                    controls
+                    playsInline
+                    preload="metadata"
+                    className="w-full h-full rounded-lg bg-[#171815]"
+                  >
+                    <source src={getSafeHref(previewSlot.videoUrl, '')} />
+                  </video>
+                ) : (
+                  <>
+                    <ImageIcon className="w-8 h-8 text-[#3B5E0B] mb-2" aria-hidden="true" />
+                    <p className="text-sm font-semibold text-[#171815]">
+                      {previewSlot.imagePlaceholderLabel}
+                    </p>
+                    <p className="mt-1 text-xs text-[#4D5048] max-w-sm">
+                      {previewSlot.imageInstructions}
+                    </p>
+                  </>
+                )}
+              </div>
+
+              <div className="mt-5 space-y-4 text-sm text-[#4D5048]">
+                <p className="leading-relaxed">{previewSlot.descriptionPlaceholder}</p>
+
+                <div className="rounded-lg border border-[#DCD9CF] bg-[#F7F6F2] p-4">
+                  <p className="text-xs font-semibold text-[#6C7066]">
+                    Paired Project / YouTube / Live Website Link
+                  </p>
+                  {getSafeHref(previewSlot.projectUrl, '') ? (
+                    <a
+                      href={getSafeHref(previewSlot.projectUrl, '#contact')}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1.5 inline-flex items-center gap-2 font-semibold text-[#171815] hover:text-[#3B5E0B] underline underline-offset-4 break-all"
+                    >
+                      <span>{previewSlot.projectUrl}</span>
+                      <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <p className="mt-1 font-medium text-[#171815]">
+                      {previewSlot.projectLinkPlaceholder}
+                    </p>
+                  )}
+                </div>
+
+                <p className="leading-relaxed font-medium text-[#171815]">
+                  {previewSlot.outcomePlaceholder}
+                </p>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+}

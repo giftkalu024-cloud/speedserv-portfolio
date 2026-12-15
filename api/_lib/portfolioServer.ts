@@ -234,7 +234,18 @@ function getEnvAdminPasscode(): string {
 
 function getSigningSecret(): string {
   const configured = process.env.ADMIN_SESSION_SECRET?.trim() || '';
-  return configured || FALLBACK_SIGNING_SECRET;
+  if (configured) return configured;
+
+  const envPass = getEnvAdminPasscode();
+  const sbSecret = getSupabaseConfig()?.secretKey || '';
+  if (envPass || sbSecret) {
+    return crypto
+      .createHmac('sha256', 'speedserv-admin-session-v1')
+      .update(`${envPass}\0${sbSecret}`)
+      .digest('hex');
+  }
+
+  return FALLBACK_SIGNING_SECRET;
 }
 
 function hashPassword(password: string, saltHex?: string): { salt: string; hash: string } {

@@ -200,12 +200,16 @@ export function sanitizePortfolioContent(input: Record<string, unknown>): Record
   return out;
 }
 
+function cleanEnvValue(raw: string | undefined): string {
+  const trimmed = raw?.trim() || '';
+  return trimmed.replace(/^(['"])(.*)\1$/, '$2').trim();
+}
+
 export function getSupabaseConfig(): { baseUrl: string; secretKey: string } | null {
-  const rawUrl = process.env.SUPABASE_URL?.trim() || '';
+  const rawUrl = cleanEnvValue(process.env.SUPABASE_URL);
   const secretKey =
-    process.env.SUPABASE_SECRET_KEY?.trim() ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
-    '';
+    cleanEnvValue(process.env.SUPABASE_SECRET_KEY) ||
+    cleanEnvValue(process.env.SUPABASE_SERVICE_ROLE_KEY);
 
   if (
     !rawUrl ||
@@ -227,7 +231,7 @@ export function getSupabaseConfig(): { baseUrl: string; secretKey: string } | nu
 }
 
 function getEnvAdminPasscode(): string {
-  const raw = process.env.ADMIN_PASSCODE?.trim() || '';
+  const raw = cleanEnvValue(process.env.ADMIN_PASSCODE);
   if (!raw || raw === 'MY_ADMIN_PASSCODE') return '';
   return raw;
 }
@@ -349,9 +353,18 @@ async function readSupabaseState<T>(stateId: string): Promise<T | null> {
   }
 }
 
-async function writeSupabaseState(stateId: string, data: unknown): Promise<boolean> {
+async function writeSupabaseStateDetailed(
+  stateId: string,
+  data: unknown
+): Promise<{ ok: boolean; reason?: string }> {
   const cfg = getSupabaseConfig();
-  if (!cfg) return false;
+  if (!cfg) {
+    return {
+      ok: false,
+      reason:
+        'Supabase keys (SUPABASE_URL and SUPABASE_SECRET_KEY) are missing or inactive on this server.',
+    };
+  }
   try {
     const url = `${cfg.baseUrl}/rest/v1/portfolio_state`;
     const res = await fetch(url, {
@@ -368,10 +381,33 @@ async function writeSupabaseState(stateId: string, data: unknown): Promise<boole
         updated_at: new Date().toISOString(),
       }),
     });
-    return res.ok;
+    if (res.ok) return { ok: true };
+    if (res.status === 401 || res.status === 403) {
+      return {
+        ok: false,
+        reason:
+          'Supabase rejected the key—make sure SUPABASE_SECRET_KEY uses your Secret / service_role key (not the public key).',
+      };
+    }
+    if (res.status === 404) {
+      return {
+        ok: false,
+        reason:
+          'The portfolio_state table was not found in Supabase—run the setup SQL in your Supabase SQL Editor.',
+      };
+    }
+    return {
+      ok: false,
+      reason: `Supabase returned status ${res.status} while saving.`,
+    };
   } catch {
-    return false;
+    return { ok: false, reason: 'Could not reach Supabase from this server.' };
   }
+}
+
+async function writeSupabaseState(stateId: string, data: unknown): Promise<boolean> {
+  const res = await writeSupabaseStateDetailed(stateId, data);
+  return res.ok;
 }
 
 export async function getAdminAuthStatus(): Promise<{
@@ -438,17 +474,23 @@ export async function loadSavedSiteContent(): Promise<Record<string, unknown> | 
 }
 
 export async function saveSiteContent(
-  content: Record<string, unknown>
-): Promise<{ savedToSupabase: boolean }> {
-  const savedToSupabase = await writeSupabaseState('site_content', content);
+  contentPatch: Record<string, unknown>
+): Promise<{ savedToSupabase: boolean; mergedContent: Record<string, unknown> }> {
+  const existing = (await loadSavedSiteContent()) || {};
+  const mergedContent = {
+    ...existing,
+    ...contentPatch,
+  };
+
+  const sbResult = await writeSupabaseStateDetailed('site_content', mergedContent);
   try {
-    await writeLocalJson('portfolio-content.json', content);
+    await writeLocalJson('portfolio-content.json', mergedContent);
   } catch {
-    if (!savedToSupabase) {
-      throw new Error('Unable to persist site content');
+    if (!sbResult.ok) {
+      throw new Error(sbResult.reason || 'Unable to persist site content.');
     }
   }
-  return { savedToSupabase };
+  return { savedToSupabase: sbResult.ok, mergedContent };
 }
 
 export async function saveNewInquiry(

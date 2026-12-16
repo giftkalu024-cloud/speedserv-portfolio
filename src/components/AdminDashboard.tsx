@@ -127,7 +127,7 @@ export function AdminDashboard({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [busyInquiryId, setBusyInquiryId] = useState<string | null>(null);
 
-  const [savingContent, setSavingContent] = useState(false);
+  const [savingKey, setSavingKey] = useState<string | null>(null);
   const [uploadBusyKey, setUploadBusyKey] = useState<string | null>(null);
   const [saveFeedback, setSaveFeedback] = useState<{
     type: 'success' | 'error';
@@ -263,9 +263,13 @@ export function AdminDashboard({
     }
   };
 
-  const handleSaveAllContent = async () => {
+  const handleSaveSection = async (
+    payload: Partial<PortfolioSiteContent>,
+    sectionLabel: string,
+    busyKey: string
+  ) => {
     if (!adminToken) return;
-    setSavingContent(true);
+    setSavingKey(busyKey);
     setSaveFeedback(null);
     try {
       const res = await fetch('/api/admin', {
@@ -276,13 +280,14 @@ export function AdminDashboard({
         },
         body: JSON.stringify({
           action: 'saveContent',
-          content: draft,
+          content: payload,
         }),
       });
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         message?: string;
         error?: string;
+        content?: PortfolioSiteContent;
       };
 
       if (res.status === 401) {
@@ -294,16 +299,23 @@ export function AdminDashboard({
       if (!res.ok || !data.ok) {
         setSaveFeedback({
           type: 'error',
-          text: data.error || 'Failed to save updates. Please try again.',
+          text: data.error || `Failed to save ${sectionLabel}. Please try again.`,
         });
         return;
       }
 
-      onContentSaved(draft);
-      setHasUnsavedChanges(false);
+      const nextSaved: PortfolioSiteContent = {
+        ...siteContent,
+        ...payload,
+        ...(data.content || {}),
+      };
+      onContentSaved(nextSaved);
+      if (busyKey === 'all') {
+        setHasUnsavedChanges(false);
+      }
       setSaveFeedback({
         type: 'success',
-        text: data.message || 'Changes saved and published live on your website.',
+        text: `${sectionLabel} saved and published live on your website.`,
       });
     } catch {
       setSaveFeedback({
@@ -311,9 +323,11 @@ export function AdminDashboard({
         text: 'Could not reach the server to save changes.',
       });
     } finally {
-      setSavingContent(false);
+      setSavingKey(null);
     }
   };
+
+  const handleSaveAllContent = () => handleSaveSection(draft, 'All changes', 'all');
 
   const handleInquiryStatusToggle = async (inquiry: InquiryItem) => {
     if (!adminToken) return;
@@ -689,17 +703,17 @@ export function AdminDashboard({
             <button
               type="button"
               onClick={handleSaveAllContent}
-              disabled={savingContent}
+              disabled={savingKey !== null}
               className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-[#A3E635] hover:bg-[#93D826] disabled:opacity-60 text-xs sm:text-sm font-semibold text-[#171815] transition-colors whitespace-nowrap shrink-0 min-h-[42px]"
             >
-              {savingContent ? (
+              {savingKey === 'all' ? (
                 <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
               ) : (
                 <Save className="w-4 h-4" aria-hidden="true" />
               )}
-              <span className="sm:hidden">{savingContent ? 'Saving...' : 'Save'}</span>
+              <span className="sm:hidden">{savingKey === 'all' ? 'Saving...' : 'Save all'}</span>
               <span className="hidden sm:inline">
-                {savingContent ? 'Saving...' : 'Save & Publish Changes'}
+                {savingKey === 'all' ? 'Saving...' : 'Save & Publish All'}
               </span>
             </button>
 
@@ -966,15 +980,31 @@ export function AdminDashboard({
         {activeTab === 'profile' && (
           <section className="mt-6 space-y-6">
             <div className="rounded-2xl border border-[#DCD9CF] bg-white p-6 sm:p-8 space-y-6">
-              <div>
-                <h2 className="font-display text-2xl font-semibold text-[#171815]">
-                  Profile Picture &amp; Intro Video
-                </h2>
-                <p className="mt-1 text-sm text-[#4D5048]">
-                  Upload your portrait photo directly from your phone or computer and add your
-                  intro video or booking calendar link. Remember to click{' '}
-                  <strong>Save &amp; Publish Changes</strong> at the top when done.
-                </p>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h2 className="font-display text-2xl font-semibold text-[#171815]">
+                    Profile Picture &amp; Intro Video
+                  </h2>
+                  <p className="mt-1 text-sm text-[#4D5048]">
+                    Upload your portrait photo directly from your phone or computer and add your
+                    intro video or booking calendar link.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleSaveSection({ founder: draft.founder }, 'Profile & Intro Video', 'profile')
+                  }
+                  disabled={savingKey !== null}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#A3E635] hover:bg-[#93D826] disabled:opacity-60 text-xs sm:text-sm font-semibold text-[#171815] transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
+                >
+                  {savingKey === 'profile' ? (
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Save className="w-4 h-4" aria-hidden="true" />
+                  )}
+                  <span>{savingKey === 'profile' ? 'Saving...' : 'Save Profile & Video'}</span>
+                </button>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
@@ -1162,14 +1192,31 @@ export function AdminDashboard({
 
             {/* About Section Picture ("Why business owners choose to work directly with me") */}
             <div className="rounded-2xl border border-[#DCD9CF] bg-white p-6 sm:p-8 space-y-5">
-              <div>
-                <h3 className="font-display text-xl font-semibold text-[#171815]">
-                  About Section Picture (“Why business owners choose to work directly with me”)
-                </h3>
-                <p className="mt-1 text-sm text-[#4D5048]">
-                  Upload a photo or paste an image link to replace the collaboration photo shown in
-                  your About section.
-                </p>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h3 className="font-display text-xl font-semibold text-[#171815]">
+                    About Section Picture (“Why business owners choose to work directly with me”)
+                  </h3>
+                  <p className="mt-1 text-sm text-[#4D5048]">
+                    Upload a photo or paste an image link to replace the collaboration photo shown in
+                    your About section.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleSaveSection({ founder: draft.founder }, 'About Section Picture', 'aboutImage')
+                  }
+                  disabled={savingKey !== null}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#A3E635] hover:bg-[#93D826] disabled:opacity-60 text-xs sm:text-sm font-semibold text-[#171815] transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
+                >
+                  {savingKey === 'aboutImage' ? (
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Save className="w-4 h-4" aria-hidden="true" />
+                  )}
+                  <span>{savingKey === 'aboutImage' ? 'Saving...' : 'Save About Picture'}</span>
+                </button>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
@@ -1255,9 +1302,26 @@ export function AdminDashboard({
             {/* Direct Contact Info & Social Links */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="rounded-2xl border border-[#DCD9CF] bg-white p-6 space-y-4">
-                <h3 className="font-display text-xl font-semibold text-[#171815]">
-                  Contact Section Details
-                </h3>
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="font-display text-xl font-semibold text-[#171815]">
+                    Contact Section Details
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleSaveSection({ contact: draft.contact }, 'Contact Details', 'contact')
+                    }
+                    disabled={savingKey !== null}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#A3E635] hover:bg-[#93D826] disabled:opacity-60 text-xs font-semibold text-[#171815] transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+                  >
+                    {savingKey === 'contact' ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Save className="w-3.5 h-3.5" aria-hidden="true" />
+                    )}
+                    <span>{savingKey === 'contact' ? 'Saving...' : 'Save Contact'}</span>
+                  </button>
+                </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-[#171815]">
@@ -1329,26 +1393,43 @@ export function AdminDashboard({
               </div>
 
               <div className="rounded-2xl border border-[#DCD9CF] bg-white p-6 space-y-4">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-display text-xl font-semibold text-[#171815]">
                     Footer Social Links
                   </h3>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updateDraft((prev) => ({
-                        ...prev,
-                        socialLinks: [
-                          ...prev.socialLinks,
-                          { platform: 'YouTube', placeholderLabel: 'YouTube Channel', href: '' },
-                        ],
-                      }))
-                    }
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DCD9CF] bg-[#F7F6F2] hover:bg-[#ECEAE3] text-xs font-semibold"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Add social link</span>
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateDraft((prev) => ({
+                          ...prev,
+                          socialLinks: [
+                            ...prev.socialLinks,
+                            { platform: 'YouTube', placeholderLabel: 'YouTube Channel', href: '' },
+                          ],
+                        }))
+                      }
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#DCD9CF] bg-[#F7F6F2] hover:bg-[#ECEAE3] text-xs font-semibold min-h-[40px]"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add link</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleSaveSection({ socialLinks: draft.socialLinks }, 'Social Links', 'social')
+                      }
+                      disabled={savingKey !== null}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#A3E635] hover:bg-[#93D826] disabled:opacity-60 text-xs font-semibold text-[#171815] transition-colors whitespace-nowrap min-h-[40px]"
+                    >
+                      {savingKey === 'social' ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Save className="w-3.5 h-3.5" aria-hidden="true" />
+                      )}
+                      <span>{savingKey === 'social' ? 'Saving...' : 'Save Links'}</span>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="space-y-3">
@@ -1527,18 +1608,35 @@ export function AdminDashboard({
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="font-display text-xl font-semibold text-[#171815]">
                 Work Pictures, Websites &amp; Videos ({activeService.workSlots.length})
               </h3>
-              <button
-                type="button"
-                onClick={() => addWorkSlotToService(activeService.id)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#171815] hover:bg-[#2B2D28] text-white text-xs sm:text-sm font-semibold transition-colors"
-              >
-                <Plus className="w-4 h-4 text-[#A3E635]" />
-                <span>Add Work / Video Card</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => addWorkSlotToService(activeService.id)}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#171815] hover:bg-[#2B2D28] text-white text-xs sm:text-sm font-semibold transition-colors min-h-[44px]"
+                >
+                  <Plus className="w-4 h-4 text-[#A3E635]" />
+                  <span>Add Work / Video Card</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleSaveSection({ services: draft.services }, 'Services & Work', 'services')
+                  }
+                  disabled={savingKey !== null}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#A3E635] hover:bg-[#93D826] disabled:opacity-60 text-xs sm:text-sm font-semibold text-[#171815] transition-colors whitespace-nowrap min-h-[44px]"
+                >
+                  {savingKey === 'services' ? (
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Save className="w-4 h-4" aria-hidden="true" />
+                  )}
+                  <span>{savingKey === 'services' ? 'Saving...' : 'Save Services & Work'}</span>
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -1757,18 +1855,41 @@ export function AdminDashboard({
                   Client Testimonials ({draft.testimonials.length})
                 </h2>
                 <p className="mt-1 text-sm text-[#4D5048]">
-                  Add verified reviews from real clients. Remember to click{' '}
-                  <strong>Save &amp; Publish Changes</strong> after editing.
+                  Add or edit real client reviews and click <strong>Save Testimonials</strong> to
+                  publish them immediately.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={addTestimonial}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#171815] hover:bg-[#2B2D28] text-white text-xs sm:text-sm font-semibold transition-colors self-start sm:self-auto"
-              >
-                <Plus className="w-4 h-4 text-[#A3E635]" />
-                <span>Add Testimonial</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+                <button
+                  type="button"
+                  onClick={addTestimonial}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#171815] hover:bg-[#2B2D28] text-white text-xs sm:text-sm font-semibold transition-colors min-h-[44px]"
+                >
+                  <Plus className="w-4 h-4 text-[#A3E635]" />
+                  <span>Add Testimonial</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleSaveSection(
+                      { testimonials: draft.testimonials },
+                      'Testimonials',
+                      'testimonials'
+                    )
+                  }
+                  disabled={savingKey !== null}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#A3E635] hover:bg-[#93D826] disabled:opacity-60 text-xs sm:text-sm font-semibold text-[#171815] transition-colors whitespace-nowrap min-h-[44px]"
+                >
+                  {savingKey === 'testimonials' ? (
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Save className="w-4 h-4" aria-hidden="true" />
+                  )}
+                  <span>
+                    {savingKey === 'testimonials' ? 'Saving...' : 'Save Testimonials'}
+                  </span>
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

@@ -171,16 +171,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     try {
       const sanitized = sanitizePortfolioContent(body.content as Record<string, unknown>);
-      const { savedToSupabase } = await saveSiteContent(sanitized);
+      const { savedToSupabase, mergedContent } = await saveSiteContent(sanitized);
       res.status(200).json({
         ok: true,
         savedToSupabase,
+        content: mergedContent,
         message: savedToSupabase
           ? 'Changes saved to Supabase and published live.'
           : 'Changes saved on the server and published live.',
       });
-    } catch {
-      res.status(500).json({ ok: false, error: 'Failed to save portfolio updates.' });
+    } catch (err) {
+      res.status(500).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'Failed to save portfolio updates.',
+      });
     }
     return;
   }

@@ -230,6 +230,23 @@ export function getSupabaseConfig(): { baseUrl: string; secretKey: string } | nu
   }
 }
 
+function getSupabaseHeaders(
+  secretKey: string,
+  extra?: Record<string, string>
+): Record<string, string> {
+  const headers: Record<string, string> = {
+    apikey: secretKey,
+    'User-Agent': 'SpeedServ-Server/1.0',
+    ...extra,
+  };
+  // New sb_secret_... keys are opaque (not JWTs) and fail with 401 if sent as Bearer;
+  // legacy JWT service_role keys (eyJ...) expect both apikey and Authorization: Bearer.
+  if (!secretKey.startsWith('sb_')) {
+    headers.Authorization = `Bearer ${secretKey}`;
+  }
+  return headers;
+}
+
 function getEnvAdminPasscode(): string {
   const raw = cleanEnvValue(process.env.ADMIN_PASSCODE);
   if (!raw || raw === 'MY_ADMIN_PASSCODE') return '';
@@ -340,10 +357,7 @@ async function readSupabaseState<T>(stateId: string): Promise<T | null> {
   try {
     const url = `${cfg.baseUrl}/rest/v1/portfolio_state?id=eq.${encodeURIComponent(stateId)}&select=data&limit=1`;
     const res = await fetch(url, {
-      headers: {
-        apikey: cfg.secretKey,
-        Authorization: `Bearer ${cfg.secretKey}`,
-      },
+      headers: getSupabaseHeaders(cfg.secretKey),
     });
     if (!res.ok) return null;
     const rows = (await res.json()) as Array<{ data?: T }>;
@@ -369,12 +383,10 @@ async function writeSupabaseStateDetailed(
     const url = `${cfg.baseUrl}/rest/v1/portfolio_state`;
     const res = await fetch(url, {
       method: 'POST',
-      headers: {
-        apikey: cfg.secretKey,
-        Authorization: `Bearer ${cfg.secretKey}`,
+      headers: getSupabaseHeaders(cfg.secretKey, {
         'Content-Type': 'application/json',
         Prefer: 'resolution=merge-duplicates,return=minimal',
-      },
+      }),
       body: JSON.stringify({
         id: stateId,
         data,
@@ -382,23 +394,29 @@ async function writeSupabaseStateDetailed(
       }),
     });
     if (res.ok) return { ok: true };
+    let pgMessage = '';
+    try {
+      const errBody = (await res.json()) as { message?: string; code?: string; hint?: string };
+      const parts = [errBody.code, errBody.message, errBody.hint].filter(Boolean);
+      pgMessage = sanitizeSingleLine(parts.join(' — '), 220);
+    } catch {
+      pgMessage = '';
+    }
     if (res.status === 401 || res.status === 403) {
       return {
         ok: false,
-        reason:
-          'Supabase rejected the key—make sure SUPABASE_SECRET_KEY uses your Secret / service_role key (not the public key).',
+        reason: `Supabase rejected the key (${res.status})${pgMessage ? `: ${pgMessage}` : ''}. Make sure SUPABASE_SECRET_KEY uses your Secret / service_role key (not the public key).`,
       };
     }
     if (res.status === 404) {
       return {
         ok: false,
-        reason:
-          'The portfolio_state table was not found in Supabase—run the setup SQL in your Supabase SQL Editor.',
+        reason: `The portfolio_state table was not found in Supabase (404)${pgMessage ? `: ${pgMessage}` : ''}. Run the setup SQL in your Supabase SQL Editor.`,
       };
     }
     return {
       ok: false,
-      reason: `Supabase returned status ${res.status} while saving.`,
+      reason: `Supabase returned status ${res.status}${pgMessage ? `: ${pgMessage}` : ''}`,
     };
   } catch {
     return { ok: false, reason: 'Could not reach Supabase from this server.' };
@@ -519,12 +537,10 @@ export async function saveNewInquiry(
     try {
       const res = await fetch(`${cfg.baseUrl}/rest/v1/contact_inquiries`, {
         method: 'POST',
-        headers: {
-          apikey: cfg.secretKey,
-          Authorization: `Bearer ${cfg.secretKey}`,
+        headers: getSupabaseHeaders(cfg.secretKey, {
           'Content-Type': 'application/json',
           Prefer: 'return=minimal',
-        },
+        }),
         body: JSON.stringify({
           name: payload.name,
           email: payload.email,
@@ -551,10 +567,7 @@ export async function listAllInquiries(): Promise<{
     try {
       const url = `${cfg.baseUrl}/rest/v1/contact_inquiries?select=*&order=created_at.desc&limit=100`;
       const res = await fetch(url, {
-        headers: {
-          apikey: cfg.secretKey,
-          Authorization: `Bearer ${cfg.secretKey}`,
-        },
+        headers: getSupabaseHeaders(cfg.secretKey),
       });
       if (res.ok) {
         const rows = (await res.json()) as Array<{
@@ -600,10 +613,7 @@ export async function deleteInquiryById(id: string): Promise<boolean> {
         `${cfg.baseUrl}/rest/v1/contact_inquiries?id=eq.${encodeURIComponent(id)}`,
         {
           method: 'DELETE',
-          headers: {
-            apikey: cfg.secretKey,
-            Authorization: `Bearer ${cfg.secretKey}`,
-          },
+          headers: getSupabaseHeaders(cfg.secretKey),
         }
       );
       if (res.ok) deleted = true;
@@ -646,12 +656,10 @@ export async function markInquiryStatus(id: string, status: 'new' | 'replied'): 
         `${cfg.baseUrl}/rest/v1/contact_inquiries?id=eq.${encodeURIComponent(id)}`,
         {
           method: 'PATCH',
-          headers: {
-            apikey: cfg.secretKey,
-            Authorization: `Bearer ${cfg.secretKey}`,
+          headers: getSupabaseHeaders(cfg.secretKey, {
             'Content-Type': 'application/json',
             Prefer: 'return=minimal',
-          },
+          }),
           body: JSON.stringify({ status }),
         }
       );

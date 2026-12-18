@@ -30,6 +30,7 @@ import {
 } from '../data/siteContent';
 import aboutCollaborationImg from '../assets/images/about_partner_collaboration_fast.webp';
 import { BrandLogo } from './BrandLogo';
+import { SmartImage } from './SmartImage';
 import { detectSocialPlatform, SocialPlatformIcon } from './SocialPlatformIcon';
 
 interface InquiryItem {
@@ -401,7 +402,7 @@ export function AdminDashboard({
     setUploadBusyKey('headshot');
     setSaveFeedback(null);
     try {
-      const compressed = await compressImageFileToDataUrl(file, 480);
+      const compressed = await compressImageFileToDataUrl(file, 720);
       updateDraft((prev) => ({
         ...prev,
         founder: { ...prev.founder, headshotUrl: compressed },
@@ -1040,12 +1041,12 @@ export function AdminDashboard({
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
                 {/* Portrait preview + upload */}
                 <div className="md:col-span-4 space-y-3">
-                  <div className="aspect-[4/3] rounded-xl border border-dashed border-[#B6B2A4] bg-[#ECEAE3] overflow-hidden flex items-center justify-center">
+                  <div className="aspect-[4/5] max-w-[240px] mx-auto md:mx-0 rounded-xl border border-dashed border-[#B6B2A4] bg-[#ECEAE3] overflow-hidden flex items-center justify-center">
                     {getSafeImageSrc(draft.founder.headshotUrl) ? (
-                      <img
+                      <SmartImage
                         src={getSafeImageSrc(draft.founder.headshotUrl)}
                         alt={draft.founder.name}
-                        className="w-full h-full object-cover"
+                        variant="portrait"
                       />
                     ) : (
                       <div className="text-center p-4">
@@ -1252,7 +1253,7 @@ export function AdminDashboard({
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
                 <div className="md:col-span-4">
                   <div className="aspect-[4/3] rounded-xl border border-[#DCD9CF] bg-[#ECEAE3] overflow-hidden flex items-center justify-center">
-                    <img
+                    <SmartImage
                       src={
                         (() => {
                           const safe = getSafeImageSrc(draft.founder.aboutImageUrl);
@@ -1267,7 +1268,7 @@ export function AdminDashboard({
                         })()
                       }
                       alt="About section preview"
-                      className="w-full h-full object-cover"
+                      variant="editorial"
                     />
                   </div>
                 </div>
@@ -1818,12 +1819,12 @@ export function AdminDashboard({
                     </div>
 
                     {/* Cover picture preview & uploader */}
-                    <div className="rounded-xl border border-dashed border-[#B6B2A4] bg-[#ECEAE3] aspect-[16/9] overflow-hidden flex items-center justify-center">
+                    <div className="rounded-xl border border-dashed border-[#B6B2A4] bg-[#ECEAE3] aspect-[16/10] overflow-hidden flex items-center justify-center">
                       {safeImg ? (
-                        <img
+                        <SmartImage
                           src={safeImg}
                           alt={slot.clientPlaceholder}
-                          className="w-full h-full object-cover"
+                          variant="showcase"
                         />
                       ) : (
                         <div className="text-center p-4">

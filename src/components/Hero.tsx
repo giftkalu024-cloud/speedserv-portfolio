@@ -7,6 +7,7 @@ import {
   getSafeImageSrc,
   getYouTubeEmbedUrl,
 } from '../data/siteContent';
+import { SmartImage, type ImageDimensions } from './SmartImage';
 
 interface HeroProps {
   founder: FounderProfile;
@@ -29,6 +30,8 @@ const HERO_OUTCOME_PHRASES = [
 export function Hero({ founder }: HeroProps) {
   const [introModalOpen, setIntroModalOpen] = useState(false);
   const [outcomeIndex, setOutcomeIndex] = useState(0);
+  const [headshotOrientation, setHeadshotOrientation] =
+    useState<ImageDimensions['orientation']>('portrait');
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -137,15 +140,28 @@ export function Hero({ founder }: HeroProps) {
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
               className="lg:animate-float-gentle h-full rounded-2xl border border-[#DCD9CF] bg-white p-4 sm:p-6 flex flex-col justify-between gap-4"
             >
-              <div className="flex flex-row lg:flex-col items-center lg:items-stretch gap-4 sm:gap-5">
-                {/* Portrait slot */}
-                <div className="relative w-20 h-20 sm:w-28 sm:h-28 lg:w-full lg:h-52 shrink-0 rounded-xl overflow-hidden border border-dashed border-[#B6B2A4] bg-[#ECEAE3] flex items-center justify-center">
+              <div
+                className={`flex flex-row items-center gap-4 sm:gap-5 ${
+                  headshotOrientation === 'landscape'
+                    ? 'lg:flex-col lg:items-stretch'
+                    : 'lg:flex-row lg:items-center'
+                }`}
+              >
+                {/* Adaptive portrait/landscape slot for phone & laptop */}
+                <div
+                  className={`relative shrink-0 rounded-xl overflow-hidden border border-dashed border-[#B6B2A4] bg-[#ECEAE3] flex items-center justify-center ${
+                    headshotOrientation === 'landscape'
+                      ? 'w-20 h-20 sm:w-28 sm:h-28 lg:w-full lg:aspect-[16/10]'
+                      : 'w-20 h-20 sm:w-28 sm:h-28 lg:w-44 lg:h-52'
+                  }`}
+                >
                   {safeHeadshot ? (
-                    <img
+                    <SmartImage
                       src={safeHeadshot}
                       alt={`${founder.name}, ${founder.role} of ${founder.company}`}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover"
+                      variant="portrait"
+                      loading="eager"
+                      onDimensionsDetected={(dims) => setHeadshotOrientation(dims.orientation)}
                     />
                   ) : (
                     <div className="flex flex-col items-center justify-center text-center p-2.5 sm:p-3">
@@ -153,8 +169,8 @@ export function Hero({ founder }: HeroProps) {
                       <span className="text-[10px] sm:text-xs font-semibold text-[#171815] leading-tight">
                         Your Photo
                       </span>
-                      <span className="hidden lg:inline mt-1 text-xs text-[#4D5048] max-w-[24ch]">
-                        Upload your portrait photo from Owner Admin
+                      <span className="hidden lg:inline mt-1 text-xs text-[#4D5048] max-w-[20ch]">
+                        Upload your photo from Owner Admin
                       </span>
                     </div>
                   )}

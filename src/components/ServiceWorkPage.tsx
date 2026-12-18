@@ -19,6 +19,7 @@ import {
   type ServiceWithWork,
   type WorkProjectSlot,
 } from '../data/siteContent';
+import { SmartImage } from './SmartImage';
 
 import serviceWebsiteDesignImg from '../assets/images/service_website_design_fast.webp';
 import serviceSalesFunnelImg from '../assets/images/service_sales_funnel_fast.webp';
@@ -242,26 +243,24 @@ export function ServiceWorkPage({
                             href={safeProjectUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            aria-label={`${slot.projectLinkLabel} — ${slot.clientPlaceholder}`}
+                            aria-label={`${formatClickHereLabel(slot.projectLinkLabel)} — ${slot.clientPlaceholder}`}
                             className="block w-full h-full rounded-xl overflow-hidden group"
                           >
-                            <img
+                            <SmartImage
                               src={safeImage}
                               alt={`${slot.slotTitle} for ${service.title}`}
+                              variant="showcase"
                               loading="eager"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                              className="transition-transform duration-300 group-hover:scale-[1.03]"
                             />
                           </a>
                         ) : (
-                          <img
+                          <SmartImage
                             src={safeImage}
                             alt={`${slot.slotTitle} for ${service.title}`}
+                            variant="showcase"
                             loading="eager"
-                            decoding="async"
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover rounded-xl"
+                            className="rounded-xl"
                           />
                         )
                       ) : slot.videoUrl ? (

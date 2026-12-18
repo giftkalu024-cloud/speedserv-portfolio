@@ -1,6 +1,7 @@
 import { Users } from 'lucide-react';
 import aboutCollaborationImg from '../assets/images/about_partner_collaboration_fast.webp';
 import { type FounderProfile, getSafeImageSrc } from '../data/siteContent';
+import { SmartImage } from './SmartImage';
 
 const LEGACY_ABOUT_IMAGE = '/src/assets/images/about_partner_collaboration_1797251677683.jpg';
 const FAST_ABOUT_PATH = '/src/assets/images/about_partner_collaboration_fast.webp';
@@ -22,10 +23,10 @@ export function About({ founder }: AboutProps) {
       className="py-14 sm:py-24 bg-[#1E2715] text-[#F7F6F2] border-y-2 border-[#3B5E0B]"
     >
       <div className="max-w-[1240px] mx-auto px-4 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-stretch">
-          {/* Left column: Sharp-edged collaboration visual with hard lime offset edge */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
+          {/* Left column: Sharp-edged collaboration visual with consistent 4:3 framing across devices */}
           <div className="lg:col-span-5 order-2 lg:order-1 pb-2 pr-2">
-            <div className="relative aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[380px] rounded-md overflow-hidden border-2 border-[#A3E635]/85 bg-[#151C0E] shadow-[8px_8px_0px_0px_#A3E635]">
+            <div className="relative w-full aspect-[4/3] rounded-md overflow-hidden border-2 border-[#A3E635]/85 bg-[#151C0E] shadow-[8px_8px_0px_0px_#A3E635]">
               <div
                 aria-hidden="true"
                 className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#243019] to-[#151C0E] text-[#D3D8CB]"
@@ -33,13 +34,12 @@ export function About({ founder }: AboutProps) {
                 <Users className="w-8 h-8 mb-2 text-[#A3E635]" />
                 <span className="text-sm font-medium">Collaborative strategy &amp; design</span>
               </div>
-              <img
+              <SmartImage
                 src={aboutImgSrc}
                 alt={`${founder.name} collaborating with a business owner on their digital strategy`}
+                variant="editorial"
                 loading="lazy"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className="relative z-10 w-full h-full object-cover"
+                className="relative z-10"
               />
             </div>
           </div>

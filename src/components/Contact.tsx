@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   AlertCircle,
+  ArrowUpRight,
   Calendar,
   Copy,
   Loader2,
@@ -14,12 +15,15 @@ import {
   getSafeEmailAddress,
   getSafeHref,
   type ServiceWithWork,
+  type SocialLinkPlaceholder,
 } from '../data/siteContent';
+import { SocialPlatformIcon } from './SocialPlatformIcon';
 
 interface ContactProps {
   founder: FounderProfile;
   contact: ContactDetails;
   services: ServiceWithWork[];
+  socialLinks: SocialLinkPlaceholder[];
   preselectedService: string;
 }
 
@@ -50,6 +54,7 @@ export function Contact({
   founder,
   contact,
   services,
+  socialLinks,
   preselectedService,
 }: ContactProps) {
   const [values, setValues] = useState<FormValues>({
@@ -199,6 +204,57 @@ export function Contact({
   return (
     <section id="contact" className="py-12 sm:py-24 bg-[#EFF4E5]">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-8">
+        {/* Strategic Social channels bar at the top of the Contact hub */}
+        {socialLinks.length > 0 && (
+          <div className="mb-8 sm:mb-10 rounded-2xl border border-[#D8E2C7] bg-white p-5 sm:p-7">
+            <div className="pb-4 border-b border-[#ECEAE3]">
+              <h3 className="font-display text-lg sm:text-xl font-semibold text-[#171815]">
+                Social channels
+              </h3>
+              <p className="mt-1 text-xs sm:text-sm text-[#4D5048]">
+                Connect or message directly on your preferred platform.
+              </p>
+            </div>
+
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {socialLinks.map((social, idx) => {
+                const safeHref = getSafeHref(social.href, '#contact');
+                const isExternal = safeHref.startsWith('http');
+                return (
+                  <a
+                    key={`${social.platform}-${idx}`}
+                    href={safeHref}
+                    target={isExternal ? '_blank' : undefined}
+                    rel={isExternal ? 'noopener noreferrer' : undefined}
+                    className="btn-3d-surface group flex items-center justify-between gap-3 rounded-xl bg-[#F7F6F2] hover:bg-[#FAFBF8] px-4 py-3 text-[#171815] min-h-[58px] min-w-0"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <SocialPlatformIcon
+                        platform={social.platform}
+                        href={social.href}
+                        iconUrl={social.iconUrl}
+                        size="md"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-[#3B5E0B] leading-tight">
+                          {social.platform}
+                        </p>
+                        <p className="mt-0.5 text-sm font-medium text-[#171815] break-words [overflow-wrap:anywhere] leading-snug">
+                          {social.placeholderLabel || social.platform}
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowUpRight
+                      className="w-4 h-4 shrink-0 text-[#4D5048] group-hover:text-[#171815] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      aria-hidden="true"
+                    />
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
           {/* Left column: Invitation, Discovery Call booking, & editable email */}
           <div className="lg:col-span-5 min-w-0">

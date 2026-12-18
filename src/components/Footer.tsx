@@ -3,28 +3,24 @@ import {
   type ContactDetails,
   type FounderProfile,
   getSafeEmailAddress,
-  getSafeHref,
   NAV_LINKS,
-  type SocialLinkPlaceholder,
 } from '../data/siteContent';
 import { BrandLogo } from './BrandLogo';
-import { SocialPlatformIcon } from './SocialPlatformIcon';
 
 interface FooterProps {
   founder: FounderProfile;
   contact: ContactDetails;
-  socialLinks: SocialLinkPlaceholder[];
   onOpenAdmin: () => void;
 }
 
-export function Footer({ founder, contact, socialLinks, onOpenAdmin }: FooterProps) {
+export function Footer({ founder, contact, onOpenAdmin }: FooterProps) {
   const currentYear = new Date().getFullYear();
 
   return (
     <footer className="border-t border-white/15 bg-[#171815] text-[#F7F6F2] py-10 sm:py-16">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-8 md:gap-10 pb-8 sm:pb-10 border-b border-white/15">
-          <div className="col-span-1 sm:col-span-2 md:col-span-5 min-w-0">
+          <div className="col-span-1 md:col-span-7 min-w-0">
             <a
               href="#top"
               className="inline-flex items-center gap-2.5 font-display text-xl font-bold tracking-tight text-white"
@@ -37,7 +33,7 @@ export function Footer({ founder, contact, socialLinks, onOpenAdmin }: FooterPro
             <p className="mt-1.5 text-sm font-medium text-[#A3E635]">
               Founded &amp; led by {founder.name}
             </p>
-            <p className="mt-3 text-sm text-[#D1D0C8] leading-relaxed max-w-sm">
+            <p className="mt-3 text-sm text-[#D1D0C8] leading-relaxed max-w-md">
               Practical websites, sales funnels, Google Business Profile optimization, ecommerce
               stores, and digital marketing for growing businesses.
             </p>
@@ -55,9 +51,9 @@ export function Footer({ founder, contact, socialLinks, onOpenAdmin }: FooterPro
             </p>
           </div>
 
-          <div className="col-span-1 md:col-span-3 min-w-0">
-            <p className="text-xs font-semibold text-[#A3E635]">Navigation</p>
-            <ul className="mt-2.5 space-y-1">
+          <div className="col-span-1 md:col-span-5 min-w-0">
+            <p className="text-xs font-semibold text-[#A3E635]">Explore</p>
+            <ul className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1">
               {NAV_LINKS.map((link) => (
                 <li key={link.href}>
                   <a
@@ -69,38 +65,8 @@ export function Footer({ founder, contact, socialLinks, onOpenAdmin }: FooterPro
                 </li>
               ))}
             </ul>
-          </div>
-
-          <div className="col-span-1 md:col-span-4 min-w-0">
-            <p className="text-xs font-semibold text-[#A3E635]">Social links</p>
-            <ul className="mt-2.5 space-y-1.5">
-              {socialLinks.map((social, idx) => {
-                const safeHref = getSafeHref(social.href, '#contact');
-                const isExternal = safeHref.startsWith('http');
-                return (
-                  <li key={`${social.platform}-${idx}`} className="min-w-0">
-                    <a
-                      href={safeHref}
-                      target={isExternal ? '_blank' : undefined}
-                      rel={isExternal ? 'noopener noreferrer' : undefined}
-                      className="group inline-flex items-center gap-2.5 min-h-[40px] py-1 text-sm text-[#F7F6F2] hover:text-[#A3E635] transition-colors min-w-0 max-w-full"
-                    >
-                      <SocialPlatformIcon
-                        platform={social.platform}
-                        href={social.href}
-                        iconUrl={social.iconUrl}
-                        size="sm"
-                      />
-                      <span className="min-w-0 break-words [overflow-wrap:anywhere] underline underline-offset-4 decoration-white/25 group-hover:decoration-[#A3E635]">
-                        {social.placeholderLabel || social.platform}
-                      </span>
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-            <p className="mt-3 text-xs text-[#D1D0C8]/85 leading-relaxed hidden sm:block">
-              Update profile photos, work links, testimonials, and social URLs inside{' '}
+            <p className="mt-4 text-xs text-[#D1D0C8]/85 leading-relaxed hidden sm:block">
+              Update profile photos, project work, testimonials, and social channels inside{' '}
               <button
                 type="button"
                 onClick={onOpenAdmin}

@@ -1,10 +1,17 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowUpRight,
+  ChevronRight,
   ExternalLink,
+  Globe,
   Image as ImageIcon,
   Link2,
+  MapPin,
   Maximize2,
+  Megaphone,
+  MousePointerClick,
+  ShoppingBag,
+  Target,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -46,6 +53,32 @@ const SERVICE_VISUALS: Record<string, { src: string; alt: string }> = {
 };
 
 const SERVICE_VISUAL_ENTRIES = Object.entries(SERVICE_VISUALS);
+
+const SERVICE_BUTTON_META: Record<
+  string,
+  { hook: string; Icon: typeof Globe }
+> = {
+  'website-design': {
+    hook: 'Turn visitors into callers',
+    Icon: Globe,
+  },
+  'sales-funnel': {
+    hook: 'Convert clicks into leads',
+    Icon: Target,
+  },
+  'google-business-profile': {
+    hook: 'Get found & called locally',
+    Icon: MapPin,
+  },
+  ecommerce: {
+    hook: 'Make phone buying easy',
+    Icon: ShoppingBag,
+  },
+  'digital-marketing': {
+    hook: 'Bring ready buyers to you',
+    Icon: Megaphone,
+  },
+};
 
 interface ServicesAndWorkProps {
   services: ServiceWithWork[];
@@ -131,17 +164,34 @@ export function ServicesAndWork({ services, onSelectService }: ServicesAndWorkPr
           </p>
         </div>
 
-        {/* Mobile-friendly horizontal snap-scrollable service tabs */}
-        <p className="mt-4 sm:hidden text-xs font-medium text-[#6C7066]">
-          Swipe &amp; tap a service ({activeService.number} of 0{services.length})
-        </p>
+        {/* Direct action-driving prompt + tactile 3D service selector cards */}
+        <div className="mt-5 sm:mt-7 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm sm:text-base font-semibold text-[#171815] inline-flex items-center gap-2">
+            <MousePointerClick className="w-4 h-4 text-[#3B5E0B] shrink-0" aria-hidden="true" />
+            <span>
+              Select a service to see how it grows your sales &amp; inspect live work:
+            </span>
+          </p>
+          <span className="text-xs font-semibold text-[#3B5E0B] tabular-nums">
+            {activeService.number} / 0{services.length} selected
+          </span>
+        </div>
+
         <div
           role="tablist"
           aria-label="SpeedServ services and work samples"
-          className="mt-2 sm:mt-6 -mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1"
+          className="mt-3 sm:mt-4 grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3"
         >
-          {services.map((service) => {
+          {services.map((service, index) => {
             const isSelected = service.id === activeService.id;
+            const meta = SERVICE_BUTTON_META[service.id] ?? {
+              hook: 'See project work',
+              Icon: Globe,
+            };
+            const ServiceIcon = meta.Icon;
+            const isLastOddMobile =
+              index === services.length - 1 && services.length % 2 === 1;
+
             return (
               <button
                 key={service.id}
@@ -150,36 +200,69 @@ export function ServicesAndWork({ services, onSelectService }: ServicesAndWorkPr
                 id={`tab-${service.id}`}
                 aria-selected={isSelected}
                 aria-controls={`panel-${service.id}`}
-                onClick={(e) => {
-                  setActiveServiceId(service.id);
-                  e.currentTarget.scrollIntoView({
-                    behavior: 'smooth',
-                    inline: 'center',
-                    block: 'nearest',
-                  });
-                }}
-                className={`relative snap-center inline-flex items-center gap-2 px-4 py-2.5 rounded-xl sm:rounded-lg text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 min-h-[44px] border ${
+                onClick={() => setActiveServiceId(service.id)}
+                className={`group relative overflow-hidden text-left rounded-xl p-3.5 sm:p-4 flex flex-col justify-between gap-3 min-h-[124px] sm:min-h-[136px] cursor-pointer ${
+                  isLastOddMobile ? 'col-span-2 lg:col-span-1' : ''
+                } ${
                   isSelected
-                    ? 'text-white border-[#171815]'
-                    : 'bg-white text-[#171815] border-[#DCD9CF] hover:bg-[#ECEAE3]'
+                    ? 'btn-3d-selected bg-[#171815] text-white'
+                    : 'btn-3d-surface bg-white hover:bg-[#FAFBF8] text-[#171815]'
                 }`}
               >
                 {isSelected && (
-                  <motion.span
-                    layoutId="active-service-pill"
-                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                    className="absolute inset-0 rounded-xl sm:rounded-lg bg-[#171815]"
+                  <span
                     aria-hidden="true"
+                    className="animate-sheen pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-transparent via-white/15 to-transparent"
                   />
                 )}
-                <span
-                  className={`relative z-10 tabular-nums text-xs ${
-                    isSelected ? 'text-[#A3E635]' : 'text-[#3B5E0B]'
+
+                <div className="relative z-10 flex items-center justify-between gap-2 w-full">
+                  <span
+                    className={`w-9 h-9 rounded-lg inline-flex items-center justify-center shrink-0 transition-colors ${
+                      isSelected
+                        ? 'bg-[#A3E635] text-[#171815]'
+                        : 'bg-[#EFF4E5] text-[#3B5E0B] group-hover:bg-[#A3E635] group-hover:text-[#171815]'
+                    }`}
+                  >
+                    <ServiceIcon className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <span
+                    className={`tabular-nums text-xs font-bold ${
+                      isSelected ? 'text-[#A3E635]' : 'text-[#6C7066]'
+                    }`}
+                  >
+                    {service.number}
+                  </span>
+                </div>
+
+                <div className="relative z-10 min-w-0">
+                  <p className="font-display text-base sm:text-[17px] font-semibold leading-snug">
+                    {service.shortTabLabel}
+                  </p>
+                  <p
+                    className={`mt-1 text-xs leading-snug ${
+                      isSelected ? 'text-[#D1D0C8]' : 'text-[#4D5048]'
+                    }`}
+                  >
+                    {meta.hook}
+                  </p>
+                </div>
+
+                <div
+                  className={`relative z-10 flex items-center justify-between text-xs font-semibold px-2.5 py-1.5 rounded-lg transition-colors ${
+                    isSelected
+                      ? 'bg-[#A3E635] text-[#171815]'
+                      : 'bg-[#EFF4E5] text-[#171815] group-hover:bg-[#A3E635]'
                   }`}
                 >
-                  {service.number}
-                </span>
-                <span className="relative z-10">{service.shortTabLabel}</span>
+                  <span>{isSelected ? 'Viewing service' : 'Explore service'}</span>
+                  <ChevronRight
+                    className={`w-3.5 h-3.5 shrink-0 transition-transform ${
+                      isSelected ? 'translate-x-0.5' : 'group-hover:translate-x-0.5'
+                    }`}
+                    aria-hidden="true"
+                  />
+                </div>
               </button>
             );
           })}

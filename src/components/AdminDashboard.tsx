@@ -1434,7 +1434,7 @@ export function AdminDashboard({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h3 className="font-display text-xl font-semibold text-[#171815]">
-                      Social Links &amp; Icons
+                      Social Channels &amp; Icons
                     </h3>
                     <p className="mt-1 text-xs text-[#6C7066]">
                       Type any social media name (LinkedIn, Instagram, TikTok, WhatsApp, YouTube, X,
@@ -1461,12 +1461,12 @@ export function AdminDashboard({
                       className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#DCD9CF] bg-[#F7F6F2] hover:bg-[#ECEAE3] text-xs font-semibold min-h-[40px]"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      <span>Add link</span>
+                      <span>Add channel</span>
                     </button>
                     <button
                       type="button"
                       onClick={() =>
-                        handleSaveSection({ socialLinks: draft.socialLinks }, 'Social Links', 'social')
+                        handleSaveSection({ socialLinks: draft.socialLinks }, 'Social Channels', 'social')
                       }
                       disabled={savingKey !== null}
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#A3E635] hover:bg-[#93D826] disabled:opacity-60 text-xs font-semibold text-[#171815] transition-colors whitespace-nowrap min-h-[40px]"
@@ -1476,7 +1476,7 @@ export function AdminDashboard({
                       ) : (
                         <Save className="w-3.5 h-3.5" aria-hidden="true" />
                       )}
-                      <span>{savingKey === 'social' ? 'Saving...' : 'Save Links'}</span>
+                      <span>{savingKey === 'social' ? 'Saving...' : 'Save Channels'}</span>
                     </button>
                   </div>
                 </div>
@@ -1592,7 +1592,7 @@ export function AdminDashboard({
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
                           <div>
                             <label className="block text-[11px] font-semibold text-[#6C7066] mb-1">
-                              Profile link URL
+                              Channel URL
                             </label>
                             <input
                               type="url"

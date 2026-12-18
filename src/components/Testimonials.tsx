@@ -24,7 +24,7 @@ export function Testimonials({ testimonials }: TestimonialsProps) {
 
         {testimonials.length > 1 && (
           <p className="mt-5 md:hidden text-xs font-medium text-[#6C7066]">
-            Swipe horizontally to read reviews
+            Read verified client reviews below
           </p>
         )}
 

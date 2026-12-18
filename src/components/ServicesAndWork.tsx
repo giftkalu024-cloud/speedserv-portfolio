@@ -196,9 +196,9 @@ export function ServicesAndWork({ services, onSelectService }: ServicesAndWorkPr
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-center pb-6 border-b border-[#ECEAE3]">
             <motion.div
               key={activeService.id}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
+              initial={{ y: 8 }}
+              animate={{ y: 0 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
               className="lg:col-span-7"
             >
               <p className="text-xs font-semibold text-[#3B5E0B] tabular-nums">
@@ -214,18 +214,21 @@ export function ServicesAndWork({ services, onSelectService }: ServicesAndWorkPr
                 {activeService.howItHelps}
               </p>
 
-              <div className="mt-5">
-                <motion.a
+              <div className="mt-5 pb-1">
+                <a
                   href="#contact"
                   onClick={() => onSelectService(activeService.selectValue)}
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={{ duration: 0.15 }}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-[#171815] bg-[#A3E635] hover:bg-[#93D826] rounded-xl sm:rounded-lg transition-colors duration-150 whitespace-nowrap min-h-[48px]"
+                  className="btn-3d-lime btn-3d-float w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-[#171815] bg-[#A3E635] hover:bg-[#93D826] rounded-xl sm:rounded-lg whitespace-nowrap min-h-[48px]"
                 >
-                  <span>Inquire about {activeService.shortTabLabel.toLowerCase()}</span>
-                  <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                </motion.a>
+                  <span
+                    aria-hidden="true"
+                    className="animate-sheen pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-transparent via-white/50 to-transparent"
+                  />
+                  <span className="relative z-10">
+                    Inquire about {activeService.shortTabLabel.toLowerCase()}
+                  </span>
+                  <ArrowUpRight className="relative z-10 w-4 h-4 shrink-0" aria-hidden="true" />
+                </a>
               </div>
             </motion.div>
 
@@ -243,8 +246,10 @@ export function ServicesAndWork({ services, onSelectService }: ServicesAndWorkPr
                       decoding="async"
                       fetchPriority={idx === 0 ? 'high' : 'low'}
                       referrerPolicy="no-referrer"
-                      className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-150 ${
-                        isCurrent ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                      className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-200 ${
+                        isCurrent
+                          ? 'opacity-100 z-10 animate-kenburns'
+                          : 'opacity-0 z-0 pointer-events-none'
                       }`}
                     />
                   );
@@ -368,18 +373,21 @@ export function ServicesAndWork({ services, onSelectService }: ServicesAndWorkPr
                       </div>
                     </div>
 
-                    <div className="px-4 sm:px-5 pb-4 sm:pb-5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+                    <div className="px-4 sm:px-5 pb-5 sm:pb-6 flex flex-wrap items-center justify-between gap-3">
                       {hasLiveLink ? (
-                        <motion.a
+                        <a
                           href={safeProjectUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          whileTap={{ scale: 0.97 }}
-                          className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#171815] bg-[#A3E635] hover:bg-[#93D826] rounded-lg transition-colors min-h-[44px] whitespace-nowrap"
+                          className="btn-3d-lime flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#171815] bg-[#A3E635] hover:bg-[#93D826] rounded-lg min-h-[44px] whitespace-nowrap"
                         >
-                          <span>{slot.projectLinkLabel}</span>
-                          <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        </motion.a>
+                          <span
+                            aria-hidden="true"
+                            className="animate-sheen pointer-events-none absolute inset-y-0 left-0 w-14 bg-gradient-to-r from-transparent via-white/50 to-transparent"
+                          />
+                          <span className="relative z-10">{slot.projectLinkLabel}</span>
+                          <ExternalLink className="relative z-10 w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        </a>
                       ) : (
                         <span className="text-xs text-[#6C7066]">
                           Update inside Owner Admin
@@ -389,9 +397,9 @@ export function ServicesAndWork({ services, onSelectService }: ServicesAndWorkPr
                       <button
                         type="button"
                         onClick={() => setPreviewSlot(slot)}
-                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-[#DCD9CF] sm:border-0 bg-white sm:bg-transparent min-h-[44px] text-xs sm:text-sm font-semibold text-[#171815] hover:text-[#3B5E0B] transition-colors whitespace-nowrap"
+                        className="btn-3d-surface inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-white hover:bg-[#ECEAE3] min-h-[44px] text-xs sm:text-sm font-semibold text-[#171815] whitespace-nowrap"
                       >
-                        <Maximize2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <Maximize2 className="w-4 h-4 shrink-0 text-[#3B5E0B]" aria-hidden="true" />
                         <span>Preview card</span>
                       </button>
                     </div>
@@ -498,10 +506,14 @@ export function ServicesAndWork({ services, onSelectService }: ServicesAndWorkPr
                       href={getSafeHref(previewSlot.projectUrl, '#contact')}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-1.5 inline-flex items-center gap-2 font-semibold text-[#171815] hover:text-[#3B5E0B] underline underline-offset-4 break-all"
+                      className="btn-3d-lime mt-2.5 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#A3E635] hover:bg-[#93D826] text-xs sm:text-sm font-semibold text-[#171815]"
                     >
-                      <span>{previewSlot.projectUrl}</span>
-                      <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span
+                        aria-hidden="true"
+                        className="animate-sheen pointer-events-none absolute inset-y-0 left-0 w-14 bg-gradient-to-r from-transparent via-white/50 to-transparent"
+                      />
+                      <span className="relative z-10">{previewSlot.projectLinkLabel}</span>
+                      <ExternalLink className="relative z-10 w-4 h-4 shrink-0" aria-hidden="true" />
                     </a>
                   ) : (
                     <p className="mt-1 font-medium text-[#171815]">

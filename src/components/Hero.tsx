@@ -20,8 +20,22 @@ const MARQUEE_ITEMS = [
   'Digital marketing',
 ];
 
+const HERO_OUTCOME_PHRASES = [
+  'Clear messaging that earns customer trust in seconds',
+  'Mobile-ready pages engineered to turn clicks into calls',
+  'Direct founder execution from strategy chat to launch',
+];
+
 export function Hero({ founder }: HeroProps) {
   const [introModalOpen, setIntroModalOpen] = useState(false);
+  const [outcomeIndex, setOutcomeIndex] = useState(0);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setOutcomeIndex((prev) => (prev + 1) % HERO_OUTCOME_PHRASES.length);
+    }, 3400);
+    return () => window.clearInterval(id);
+  }, []);
 
   const safeHeadshot = getSafeImageSrc(founder.headshotUrl);
   const safeBookingHref = getSafeHref(founder.bookingUrl, '');
@@ -49,8 +63,15 @@ export function Hero({ founder }: HeroProps) {
             </p>
 
             <h1 className="mt-2.5 sm:mt-3 font-display text-[clamp(1.85rem,7vw,3.65rem)] font-semibold leading-[1.08] tracking-tight text-[#171815] text-balance max-w-2xl">
-              When customers search for what you sell, make sure yours is the business they trust
-              and call.
+              When customers search for what you sell, make sure yours is the business they{' '}
+              <span className="relative inline-block">
+                <span className="relative z-10">trust and call</span>
+                <span
+                  aria-hidden="true"
+                  className="animate-underline-pulse absolute left-0 right-0 bottom-0.5 sm:bottom-1 h-2 sm:h-2.5 bg-[#A3E635]/75 -z-0 rounded-xs"
+                />
+              </span>
+              .
             </h1>
 
             <p className="mt-3.5 sm:mt-4 text-[15px] sm:text-lg leading-relaxed text-[#4D5048] max-w-[58ch]">
@@ -59,35 +80,52 @@ export function Hero({ founder }: HeroProps) {
               stores, and Google Business Profiles built to bring in real inquiries.
             </p>
 
-            <div className="mt-5 sm:mt-6 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:gap-4">
-              <motion.a
+            {/* Rotating kinetic outcome ticker line */}
+            <div className="mt-3.5 h-6 overflow-hidden flex items-center" aria-live="polite">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.p
+                  key={outcomeIndex}
+                  initial={{ y: 14 }}
+                  animate={{ y: 0 }}
+                  exit={{ y: -14 }}
+                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                  className="text-xs sm:text-sm font-semibold text-[#3B5E0B] truncate"
+                >
+                  &rarr; {HERO_OUTCOME_PHRASES[outcomeIndex]}
+                </motion.p>
+              </AnimatePresence>
+            </div>
+
+            <div className="mt-4 sm:mt-5 pb-1 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3.5 sm:gap-4">
+              <a
                 href={hasBookingUrl ? safeBookingHref : '#contact'}
                 target={hasBookingUrl ? '_blank' : undefined}
                 rel={hasBookingUrl ? 'noopener noreferrer' : undefined}
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.98 }}
-                transition={{ duration: 0.15 }}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 sm:py-3 text-sm sm:text-base font-semibold text-[#171815] bg-[#A3E635] hover:bg-[#93D826] rounded-xl sm:rounded-lg transition-colors duration-150 whitespace-nowrap min-h-[48px]"
+                className="btn-3d-lime btn-3d-float w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 sm:py-3 text-sm sm:text-base font-semibold text-[#171815] bg-[#A3E635] hover:bg-[#93D826] rounded-xl sm:rounded-lg whitespace-nowrap min-h-[48px]"
               >
+                <span
+                  aria-hidden="true"
+                  className="animate-sheen pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-transparent via-white/55 to-transparent"
+                />
                 {hasBookingUrl ? (
                   <>
-                    <Calendar className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>{founder.bookingButtonLabel}</span>
+                    <Calendar className="relative z-10 w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span className="relative z-10">{founder.bookingButtonLabel}</span>
                   </>
                 ) : (
                   <>
-                    <span>Start your project</span>
-                    <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span className="relative z-10">Start your project</span>
+                    <ArrowRight className="relative z-10 w-4 h-4 shrink-0" aria-hidden="true" />
                   </>
                 )}
-              </motion.a>
+              </a>
 
               <a
                 href="#services-work"
-                className="w-full sm:w-auto inline-flex items-center justify-center sm:justify-start gap-1.5 min-h-[46px] px-4 sm:px-2 rounded-xl sm:rounded-none border border-[#DCD9CF] sm:border-0 bg-white sm:bg-transparent text-sm sm:text-base font-semibold text-[#171815] hover:text-[#3B5E0B] sm:underline underline-offset-4 decoration-[#DCD9CF] hover:decoration-[#3B5E0B] transition-colors duration-150 whitespace-nowrap"
+                className="btn-3d-surface w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl sm:rounded-lg bg-white hover:bg-[#ECEAE3] text-sm sm:text-base font-semibold text-[#171815] whitespace-nowrap"
               >
                 <span>See what I build</span>
-                <ArrowDown className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <ArrowDown className="w-4 h-4 shrink-0 text-[#3B5E0B]" aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -97,7 +135,7 @@ export function Hero({ founder }: HeroProps) {
             <motion.div
               whileHover={{ y: -3 }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="h-full rounded-2xl border border-[#DCD9CF] bg-white p-4 sm:p-6 flex flex-col justify-between gap-4"
+              className="lg:animate-float-gentle h-full rounded-2xl border border-[#DCD9CF] bg-white p-4 sm:p-6 flex flex-col justify-between gap-4"
             >
               <div className="flex flex-row lg:flex-col items-center lg:items-stretch gap-4 sm:gap-5">
                 {/* Portrait slot */}
@@ -141,7 +179,7 @@ export function Hero({ founder }: HeroProps) {
                 <button
                   type="button"
                   onClick={() => setIntroModalOpen(true)}
-                  className="w-full sm:w-auto inline-flex items-center justify-center sm:justify-start gap-2 px-3.5 py-2.5 rounded-xl sm:rounded-lg bg-[#ECEAE3] hover:bg-[#E2DFD5] text-xs sm:text-sm font-semibold text-[#171815] transition-colors min-h-[44px] whitespace-nowrap"
+                  className="btn-3d-surface w-full sm:w-auto inline-flex items-center justify-center sm:justify-start gap-2 px-3.5 py-2.5 rounded-xl sm:rounded-lg bg-[#ECEAE3] hover:bg-[#E2DFD5] text-xs sm:text-sm font-semibold text-[#171815] min-h-[44px] whitespace-nowrap"
                 >
                   <span className="w-6 h-6 rounded-full bg-[#171815] text-[#A3E635] inline-flex items-center justify-center shrink-0">
                     <Play className="w-3 h-3 ml-0.5" aria-hidden="true" />
@@ -163,12 +201,12 @@ export function Hero({ founder }: HeroProps) {
         </div>
       </div>
 
-      {/* Subtle continuous editorial capabilities ribbon */}
+      {/* Subtle continuous editorial capabilities ribbon (pauses on hover) */}
       <div
         aria-hidden="true"
         className="border-t border-[#DCD9CF] bg-[#ECEAE3]/65 py-2.5 sm:py-3 overflow-hidden select-none"
       >
-        <div className="flex w-max animate-marquee">
+        <div className="flex w-max animate-marquee hover-pause">
           {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
             <div key={`${item}-${idx}`} className="flex items-center shrink-0">
               <span className="text-xs sm:text-sm font-medium text-[#4D5048] px-4 sm:px-5 whitespace-nowrap">

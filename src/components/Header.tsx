@@ -47,15 +47,16 @@ export function Header() {
 
         {/* Zone 3: Single primary action + mobile menu toggle */}
         <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-          <motion.a
+          <a
             href="#contact"
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.97 }}
-            transition={{ duration: 0.15 }}
-            className="inline-flex items-center justify-center px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-[#171815] bg-[#A3E635] hover:bg-[#93D826] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 min-h-[40px] sm:min-h-[42px]"
+            className="btn-3d-lime inline-flex items-center justify-center px-4 sm:px-4.5 py-2 text-xs sm:text-sm font-semibold text-[#171815] bg-[#A3E635] hover:bg-[#93D826] rounded-lg whitespace-nowrap shrink-0 min-h-[40px] sm:min-h-[42px]"
           >
-            Let’s talk
-          </motion.a>
+            <span
+              aria-hidden="true"
+              className="animate-sheen pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-transparent via-white/55 to-transparent"
+            />
+            <span className="relative z-10">Let’s talk</span>
+          </a>
 
           <button
             type="button"

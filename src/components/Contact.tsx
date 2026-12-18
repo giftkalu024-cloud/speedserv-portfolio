@@ -208,7 +208,15 @@ export function Contact({
           <div className="lg:col-span-5 min-w-0">
             <p className="text-xs sm:text-sm font-semibold text-[#3B5E0B]">Contact</p>
             <h2 className="mt-1.5 sm:mt-2 font-display text-2xl sm:text-4xl font-semibold tracking-tight text-[#171815] text-balance">
-              Ready to get started? Tell me what you’re working on.
+              Ready to get started? Tell me what you’re{' '}
+              <span className="relative inline-block">
+                <span className="relative z-10">working on</span>
+                <span
+                  aria-hidden="true"
+                  className="animate-underline-pulse absolute left-0 right-0 bottom-0.5 h-2 bg-[#A3E635]/70 -z-0 rounded-xs"
+                />
+              </span>
+              .
             </h2>
             <p className="mt-3 sm:mt-4 text-[15px] sm:text-base text-[#4D5048] leading-relaxed">
               Send me a quick note about your business—even if you are not completely sure which
@@ -227,7 +235,7 @@ export function Contact({
                     href={safeBookingHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-2 w-full sm:w-auto inline-flex items-center justify-center sm:justify-start gap-2 px-4 py-3 rounded-xl sm:rounded-lg bg-[#171815] text-white hover:bg-[#2B2D28] text-sm font-semibold transition-colors min-h-[46px]"
+                    className="btn-3d-dark mt-2.5 mb-1 w-full sm:w-auto inline-flex items-center justify-center sm:justify-start gap-2 px-4 py-3 rounded-xl sm:rounded-lg bg-[#171815] hover:bg-[#2B2D28] text-white text-sm font-semibold min-h-[46px]"
                   >
                     <Calendar className="w-4 h-4 text-[#A3E635] shrink-0" aria-hidden="true" />
                     <span>{founder.bookingButtonLabel}</span>
@@ -386,10 +394,10 @@ export function Contact({
                       </div>
                     </dl>
 
-                    <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
+                    <div className="pb-1 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3.5">
                       <a
                         href={buildMailtoHref(submission.values)}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-[#171815] bg-[#A3E635] hover:bg-[#93D826] rounded-xl sm:rounded-lg transition-colors duration-150 min-h-[46px]"
+                        className="btn-3d-lime w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-[#171815] bg-[#A3E635] hover:bg-[#93D826] rounded-xl sm:rounded-lg min-h-[46px]"
                       >
                         <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
                         <span>Open in email app</span>
@@ -398,7 +406,7 @@ export function Contact({
                       <button
                         type="button"
                         onClick={handleCopySummary}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-[#171815] bg-[#ECEAE3] hover:bg-[#E2DFD5] rounded-xl sm:rounded-lg transition-colors duration-150 min-h-[46px]"
+                        className="btn-3d-surface w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-[#171815] bg-[#ECEAE3] hover:bg-[#E2DFD5] rounded-xl sm:rounded-lg min-h-[46px]"
                       >
                         <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
                         <span>{copied ? 'Copied details' : 'Copy message details'}</span>
@@ -623,27 +631,30 @@ export function Contact({
                       )}
                     </div>
 
-                    <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <motion.button
+                    <div className="pt-2 pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <button
                         type="submit"
                         disabled={isSubmitting}
-                        whileHover={isSubmitting ? undefined : { y: -2 }}
-                        whileTap={isSubmitting ? undefined : { scale: 0.98 }}
-                        transition={{ duration: 0.15 }}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-base font-semibold text-[#171815] bg-[#A3E635] hover:bg-[#93D826] disabled:opacity-60 rounded-xl sm:rounded-lg transition-colors duration-150 min-h-[50px] whitespace-nowrap"
+                        className="btn-3d-lime btn-3d-float w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-base font-semibold text-[#171815] bg-[#A3E635] hover:bg-[#93D826] disabled:opacity-60 rounded-xl sm:rounded-lg min-h-[50px] whitespace-nowrap"
                       >
+                        {!isSubmitting && (
+                          <span
+                            aria-hidden="true"
+                            className="animate-sheen pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-transparent via-white/50 to-transparent"
+                          />
+                        )}
                         {isSubmitting ? (
                           <>
-                            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                            <span>Sending...</span>
+                            <Loader2 className="relative z-10 w-4 h-4 animate-spin" aria-hidden="true" />
+                            <span className="relative z-10">Sending...</span>
                           </>
                         ) : (
                           <>
-                            <Send className="w-4 h-4" aria-hidden="true" />
-                            <span>Send message</span>
+                            <Send className="relative z-10 w-4 h-4" aria-hidden="true" />
+                            <span className="relative z-10">Send message</span>
                           </>
                         )}
-                      </motion.button>
+                      </button>
 
                       <p className="text-xs text-[#6C7066] leading-relaxed max-w-xs">
                         Validated inquiries are delivered straight to {founder.name}’s Owner Admin

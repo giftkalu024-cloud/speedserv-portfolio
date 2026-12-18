@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  ArrowDown,
   ArrowUpRight,
   ChevronRight,
   ExternalLink,
@@ -88,9 +89,20 @@ interface ServicesAndWorkProps {
 export function ServicesAndWork({ services, onSelectService }: ServicesAndWorkProps) {
   const [activeServiceId, setActiveServiceId] = useState<string>(services[0]?.id ?? '');
   const [previewSlot, setPreviewSlot] = useState<WorkProjectSlot | null>(null);
+  const workShowcaseRef = useRef<HTMLDivElement | null>(null);
 
   const activeService =
     services.find((service) => service.id === activeServiceId) ?? services[0];
+
+  const handleSelectServiceCard = (serviceId: string) => {
+    setActiveServiceId(serviceId);
+    window.requestAnimationFrame(() => {
+      workShowcaseRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    });
+  };
 
   // Preload secondary service visuals after initial paint/idle so first load stays fast while tab switches stay instant
   useEffect(() => {
@@ -200,7 +212,7 @@ export function ServicesAndWork({ services, onSelectService }: ServicesAndWorkPr
                 id={`tab-${service.id}`}
                 aria-selected={isSelected}
                 aria-controls={`panel-${service.id}`}
-                onClick={() => setActiveServiceId(service.id)}
+                onClick={() => handleSelectServiceCard(service.id)}
                 className={`group relative overflow-hidden text-left rounded-xl p-3.5 sm:p-4 flex flex-col justify-between gap-3 min-h-[124px] sm:min-h-[136px] cursor-pointer ${
                   isLastOddMobile ? 'col-span-2 lg:col-span-1' : ''
                 } ${
@@ -297,7 +309,7 @@ export function ServicesAndWork({ services, onSelectService }: ServicesAndWorkPr
                 {activeService.howItHelps}
               </p>
 
-              <div className="mt-5 pb-1">
+              <div className="mt-5 pb-1 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
                 <a
                   href="#contact"
                   onClick={() => onSelectService(activeService.selectValue)}
@@ -312,6 +324,20 @@ export function ServicesAndWork({ services, onSelectService }: ServicesAndWorkPr
                   </span>
                   <ArrowUpRight className="relative z-10 w-4 h-4 shrink-0" aria-hidden="true" />
                 </a>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    workShowcaseRef.current?.scrollIntoView({
+                      behavior: 'smooth',
+                      block: 'start',
+                    })
+                  }
+                  className="btn-3d-surface w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-[#171815] bg-[#F7F6F2] hover:bg-[#ECEAE3] rounded-xl sm:rounded-lg whitespace-nowrap min-h-[48px]"
+                >
+                  <span>Jump to works done</span>
+                  <ArrowDown className="w-4 h-4 shrink-0 text-[#3B5E0B]" aria-hidden="true" />
+                </button>
               </div>
             </motion.div>
 
@@ -341,8 +367,26 @@ export function ServicesAndWork({ services, onSelectService }: ServicesAndWorkPr
             </div>
           </div>
 
-          {/* Paired Picture + Project Link cards */}
-          <div className="mt-5 sm:mt-6 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+          {/* Paired Picture + Project Link cards (scroll target when any service button is clicked) */}
+          <div
+            ref={workShowcaseRef}
+            className="pt-6 scroll-mt-20 sm:scroll-mt-24"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#ECEAE3]">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.05em] text-[#3B5E0B]">
+                  Works Done · {activeService.shortTabLabel}
+                </p>
+                <h4 className="mt-0.5 font-display text-lg sm:text-xl font-semibold text-[#171815]">
+                  Featured projects &amp; results for {activeService.shortTabLabel.toLowerCase()}
+                </h4>
+              </div>
+              <span className="text-xs font-semibold text-[#171815] bg-[#EFF4E5] border border-[#D8E2C7] px-3 py-1 rounded-md tabular-nums">
+                {activeService.workSlots.length} {activeService.workSlots.length === 1 ? 'project' : 'projects'}
+              </span>
+            </div>
+
+            <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
             {activeService.workSlots.map((slot, index) => {
               const safeProjectUrl = getSafeHref(slot.projectUrl, '');
               const safeImage = getSafeImageSrc(slot.imageUrl);
@@ -486,10 +530,11 @@ export function ServicesAndWork({ services, onSelectService }: ServicesAndWorkPr
                         <span>Preview card</span>
                       </button>
                     </div>
-                  </motion.article>
-                );
-              })}
+                </motion.article>
+              );
+            })}
             </div>
+          </div>
         </div>
       </div>
 

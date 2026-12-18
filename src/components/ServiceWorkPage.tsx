@@ -4,9 +4,11 @@ import {
   ArrowUpRight,
   CheckCircle2,
   ExternalLink,
+  Eye,
   Image as ImageIcon,
   Link2,
   Maximize2,
+  MousePointerClick,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -175,7 +177,7 @@ export function ServiceWorkPage({
       {/* Main Work Showcase Section */}
       <section aria-labelledby="actual-work-heading" className="py-10 sm:py-16">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-6 border-b border-[#DCD9CF]">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#DCD9CF]">
             <div>
               <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.05em] text-[#3B5E0B]">
                 Portfolio Work · {service.shortTabLabel}
@@ -186,8 +188,15 @@ export function ServiceWorkPage({
               >
                 Actual work done for {service.shortTabLabel.toLowerCase()}
               </h2>
+              <p className="mt-2 text-sm text-[#4D5048] inline-flex items-start sm:items-center gap-2">
+                <MousePointerClick className="w-4 h-4 text-[#3B5E0B] shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
+                <span>
+                  Select <strong className="text-[#171815]">Click here to view project</strong> on
+                  any card below to open the live project or inspect the full preview.
+                </span>
+              </p>
             </div>
-            <span className="inline-flex items-center self-start sm:self-auto gap-1.5 text-xs sm:text-sm font-semibold text-[#171815] bg-[#EFF4E5] border border-[#D8E2C7] px-3.5 py-1.5 rounded-lg tabular-nums">
+            <span className="inline-flex items-center self-start sm:self-auto gap-1.5 text-xs sm:text-sm font-semibold text-[#171815] bg-[#EFF4E5] border border-[#D8E2C7] px-3.5 py-1.5 rounded-lg tabular-nums shrink-0">
               <CheckCircle2 className="w-4 h-4 text-[#3B5E0B]" aria-hidden="true" />
               <span>
                 {service.workSlots.length}{' '}
@@ -281,7 +290,7 @@ export function ServiceWorkPage({
                       <div className="mt-4 rounded-xl border border-[#DCD9CF] bg-[#F7F6F2] px-4 py-3">
                         <div className="flex items-center gap-2 text-xs font-semibold text-[#6C7066]">
                           <Link2 className="w-3.5 h-3.5 text-[#3B5E0B]" aria-hidden="true" />
-                          <span>Project / Video Link</span>
+                          <span>See this project</span>
                         </div>
                         {hasLiveLink ? (
                           <a
@@ -290,13 +299,18 @@ export function ServiceWorkPage({
                             rel="noopener noreferrer"
                             className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#171815] hover:text-[#3B5E0B] underline underline-offset-4 decoration-[#A3E635] decoration-2 break-all transition-colors min-h-[36px]"
                           >
-                            <span>{slot.projectLinkLabel}</span>
+                            <span>Click here — {slot.projectLinkLabel}</span>
                             <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                           </a>
                         ) : (
-                          <p className="mt-1 text-xs sm:text-sm font-medium text-[#4D5048] break-words">
-                            {slot.projectLinkPlaceholder}
-                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setPreviewSlot(slot)}
+                            className="mt-1.5 inline-flex items-center gap-1.5 text-left text-sm font-semibold text-[#171815] hover:text-[#3B5E0B] underline underline-offset-4 decoration-[#A3E635] decoration-2 transition-colors min-h-[36px]"
+                          >
+                            <span>Click here to open full project view</span>
+                            <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          </button>
                         )}
                       </div>
 
@@ -309,35 +323,46 @@ export function ServiceWorkPage({
                     </div>
                   </div>
 
-                  <div className="px-5 sm:px-6 pb-6 flex flex-wrap items-center justify-between gap-3">
+                  <div className="px-5 sm:px-6 pb-6 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3">
                     {hasLiveLink ? (
-                      <a
-                        href={safeProjectUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn-3d-lime flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#171815] bg-[#A3E635] hover:bg-[#93D826] rounded-lg min-h-[44px] whitespace-nowrap"
+                      <>
+                        <a
+                          href={safeProjectUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn-3d-lime btn-3d-float flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold text-[#171815] bg-[#A3E635] hover:bg-[#93D826] rounded-xl sm:rounded-lg min-h-[46px] whitespace-nowrap"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="animate-sheen pointer-events-none absolute inset-y-0 left-0 w-14 bg-gradient-to-r from-transparent via-white/50 to-transparent"
+                          />
+                          <span className="relative z-10">Click here to view project</span>
+                          <ExternalLink className="relative z-10 w-4 h-4 shrink-0" aria-hidden="true" />
+                        </a>
+
+                        <button
+                          type="button"
+                          onClick={() => setPreviewSlot(slot)}
+                          className="btn-3d-surface inline-flex items-center justify-center gap-1.5 px-3.5 py-3 rounded-xl sm:rounded-lg bg-[#F7F6F2] hover:bg-[#ECEAE3] min-h-[46px] text-xs sm:text-sm font-semibold text-[#171815] whitespace-nowrap"
+                        >
+                          <Maximize2 className="w-4 h-4 shrink-0 text-[#3B5E0B]" aria-hidden="true" />
+                          <span>Preview card</span>
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setPreviewSlot(slot)}
+                        className="btn-3d-lime btn-3d-float w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold text-[#171815] bg-[#A3E635] hover:bg-[#93D826] rounded-xl sm:rounded-lg min-h-[46px] whitespace-nowrap"
                       >
                         <span
                           aria-hidden="true"
                           className="animate-sheen pointer-events-none absolute inset-y-0 left-0 w-14 bg-gradient-to-r from-transparent via-white/50 to-transparent"
                         />
-                        <span className="relative z-10">{slot.projectLinkLabel}</span>
-                        <ExternalLink className="relative z-10 w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      </a>
-                    ) : (
-                      <span className="text-xs text-[#6C7066]">
-                        Upload real project screenshot &amp; link inside Owner Admin
-                      </span>
+                        <Eye className="relative z-10 w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span className="relative z-10">Click here to view project</span>
+                      </button>
                     )}
-
-                    <button
-                      type="button"
-                      onClick={() => setPreviewSlot(slot)}
-                      className="btn-3d-surface inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-[#F7F6F2] hover:bg-[#ECEAE3] min-h-[44px] text-xs sm:text-sm font-semibold text-[#171815] whitespace-nowrap"
-                    >
-                      <Maximize2 className="w-4 h-4 shrink-0 text-[#3B5E0B]" aria-hidden="true" />
-                      <span>Preview card</span>
-                    </button>
                   </div>
                 </motion.article>
               );

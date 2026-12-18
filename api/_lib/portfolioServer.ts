@@ -146,6 +146,7 @@ export function sanitizePortfolioContent(input: Record<string, unknown>): Record
         platform: sanitizeSingleLine(item.platform, 80),
         placeholderLabel: sanitizeSingleLine(item.placeholderLabel, 120),
         href: sanitizeSafeUrl(item.href, '#contact'),
+        iconUrl: sanitizeSafeImageValue(item.iconUrl),
       }));
   }
 
@@ -198,6 +199,199 @@ export function sanitizePortfolioContent(input: Record<string, unknown>): Record
   }
 
   return out;
+}
+
+const DATA_IMAGE_REGEX = /^data:image\/(jpeg|jpg|png|webp|gif);base64,([a-zA-Z0-9+/=]+)$/i;
+
+function hashDataImage(dataUrl: string): string {
+  return crypto.createHash('sha1').update(dataUrl).digest('hex').slice(0, 10);
+}
+
+function toPublicMediaUrl(value: unknown, target: string): unknown {
+  if (typeof value !== 'string') return value;
+  const trimmed = value.trim();
+  if (!DATA_IMAGE_REGEX.test(trimmed)) return value;
+  const hash = hashDataImage(trimmed);
+  return `/api/media?target=${encodeURIComponent(target)}&v=${hash}`;
+}
+
+export function externalizePublicMedia(
+  content: Record<string, unknown> | null
+): Record<string, unknown> | null {
+  if (!content || typeof content !== 'object') return content;
+  const clone = JSON.parse(JSON.stringify(content)) as Record<string, unknown>;
+
+  if (clone.founder && typeof clone.founder === 'object' && !Array.isArray(clone.founder)) {
+    const f = clone.founder as Record<string, unknown>;
+    f.headshotUrl = toPublicMediaUrl(f.headshotUrl, 'founder.headshot');
+    f.aboutImageUrl = toPublicMediaUrl(f.aboutImageUrl, 'founder.about');
+  }
+
+  if (Array.isArray(clone.socialLinks)) {
+    clone.socialLinks = clone.socialLinks.map((item, idx) => {
+      if (!item || typeof item !== 'object') return item;
+      const social = item as Record<string, unknown>;
+      return {
+        ...social,
+        iconUrl: toPublicMediaUrl(social.iconUrl, `social.${idx}`),
+      };
+    });
+  }
+
+  if (Array.isArray(clone.services)) {
+    clone.services = clone.services.map((svc) => {
+      if (!svc || typeof svc !== 'object') return svc;
+      const s = svc as Record<string, unknown>;
+      const serviceId = typeof s.id === 'string' ? s.id : '';
+      if (!serviceId || !Array.isArray(s.workSlots)) return s;
+      return {
+        ...s,
+        workSlots: s.workSlots.map((slot) => {
+          if (!slot || typeof slot !== 'object') return slot;
+          const w = slot as Record<string, unknown>;
+          const slotId = typeof w.id === 'string' ? w.id : '';
+          if (!slotId) return w;
+          return {
+            ...w,
+            imageUrl: toPublicMediaUrl(w.imageUrl, `work.${serviceId}.${slotId}`),
+          };
+        }),
+      };
+    });
+  }
+
+  return clone;
+}
+
+function preserveExistingDataImage(incoming: unknown, existingVal: unknown): unknown {
+  if (
+    typeof incoming === 'string' &&
+    incoming.startsWith('/api/media?') &&
+    typeof existingVal === 'string' &&
+    DATA_IMAGE_REGEX.test(existingVal.trim())
+  ) {
+    return existingVal;
+  }
+  return incoming;
+}
+
+function restoreProxiedMediaFields(
+  patch: Record<string, unknown>,
+  existing: Record<string, unknown>
+): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...patch };
+
+  if (
+    out.founder &&
+    typeof out.founder === 'object' &&
+    !Array.isArray(out.founder) &&
+    existing.founder &&
+    typeof existing.founder === 'object'
+  ) {
+    const f = { ...(out.founder as Record<string, unknown>) };
+    const ef = existing.founder as Record<string, unknown>;
+    f.headshotUrl = preserveExistingDataImage(f.headshotUrl, ef.headshotUrl);
+    f.aboutImageUrl = preserveExistingDataImage(f.aboutImageUrl, ef.aboutImageUrl);
+    out.founder = f;
+  }
+
+  if (Array.isArray(out.socialLinks) && Array.isArray(existing.socialLinks)) {
+    const existingSocials = existing.socialLinks as unknown[];
+    out.socialLinks = out.socialLinks.map((item, idx) => {
+      if (!item || typeof item !== 'object') return item;
+      const social = item as Record<string, unknown>;
+      let sourceIdx = idx;
+      if (typeof social.iconUrl === 'string') {
+        const m = social.iconUrl.match(/^\/api\/media\?target=social\.(\d+)/);
+        if (m) sourceIdx = Number(m[1]);
+      }
+      const prev = existingSocials[sourceIdx];
+      const prevIcon =
+        prev && typeof prev === 'object' ? (prev as Record<string, unknown>).iconUrl : undefined;
+      return {
+        ...social,
+        iconUrl: preserveExistingDataImage(social.iconUrl, prevIcon),
+      };
+    });
+  }
+
+  if (Array.isArray(out.services) && Array.isArray(existing.services)) {
+    const existingServices = existing.services as Array<Record<string, unknown>>;
+    out.services = out.services.map((svc) => {
+      if (!svc || typeof svc !== 'object') return svc;
+      const s = svc as Record<string, unknown>;
+      const prevSvc = existingServices.find((es) => es && es.id === s.id);
+      const prevSlots =
+        prevSvc && Array.isArray(prevSvc.workSlots)
+          ? (prevSvc.workSlots as Array<Record<string, unknown>>)
+          : [];
+      if (!Array.isArray(s.workSlots)) return s;
+      return {
+        ...s,
+        workSlots: s.workSlots.map((slot) => {
+          if (!slot || typeof slot !== 'object') return slot;
+          const w = slot as Record<string, unknown>;
+          const prevSlot = prevSlots.find((pw) => pw && pw.id === w.id);
+          return {
+            ...w,
+            imageUrl: preserveExistingDataImage(w.imageUrl, prevSlot?.imageUrl),
+          };
+        }),
+      };
+    });
+  }
+
+  return out;
+}
+
+export async function extractMediaImageByTarget(
+  target: string
+): Promise<{ buffer: Buffer; mimeType: string; hash: string } | null> {
+  const content = await loadSavedSiteContent();
+  if (!content) return null;
+
+  let rawVal: unknown = null;
+
+  if (target === 'founder.headshot' && content.founder && typeof content.founder === 'object') {
+    rawVal = (content.founder as Record<string, unknown>).headshotUrl;
+  } else if (target === 'founder.about' && content.founder && typeof content.founder === 'object') {
+    rawVal = (content.founder as Record<string, unknown>).aboutImageUrl;
+  } else if (target.startsWith('social.') && Array.isArray(content.socialLinks)) {
+    const idxStr = target.slice('social.'.length);
+    if (/^\d+$/.test(idxStr)) {
+      const item = content.socialLinks[Number(idxStr)] as Record<string, unknown> | undefined;
+      rawVal = item?.iconUrl;
+    }
+  } else if (target.startsWith('work.') && Array.isArray(content.services)) {
+    const rest = target.slice('work.'.length);
+    const dotIdx = rest.indexOf('.');
+    if (dotIdx > 0) {
+      const serviceId = rest.slice(0, dotIdx);
+      const slotId = rest.slice(dotIdx + 1);
+      const svc = (content.services as Array<Record<string, unknown>>).find(
+        (s) => s && s.id === serviceId
+      );
+      if (svc && Array.isArray(svc.workSlots)) {
+        const slot = (svc.workSlots as Array<Record<string, unknown>>).find(
+          (w) => w && w.id === slotId
+        );
+        rawVal = slot?.imageUrl;
+      }
+    }
+  }
+
+  if (typeof rawVal !== 'string') return null;
+  const match = rawVal.trim().match(DATA_IMAGE_REGEX);
+  if (!match) return null;
+
+  const ext = match[1].toLowerCase();
+  const mimeType = ext === 'jpg' ? 'image/jpeg' : `image/${ext}`;
+  const buffer = Buffer.from(match[2], 'base64');
+  return {
+    buffer,
+    mimeType,
+    hash: hashDataImage(rawVal.trim()),
+  };
 }
 
 function cleanEnvValue(raw: string | undefined): string {
@@ -495,9 +689,10 @@ export async function saveSiteContent(
   contentPatch: Record<string, unknown>
 ): Promise<{ savedToSupabase: boolean; mergedContent: Record<string, unknown> }> {
   const existing = (await loadSavedSiteContent()) || {};
+  const restoredPatch = restoreProxiedMediaFields(contentPatch, existing);
   const mergedContent = {
     ...existing,
-    ...contentPatch,
+    ...restoredPatch,
   };
 
   const sbResult = await writeSupabaseStateDetailed('site_content', mergedContent);

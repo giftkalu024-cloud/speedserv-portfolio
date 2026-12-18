@@ -59,24 +59,39 @@ export function ServicesAndWork({ services, onSelectService }: ServicesAndWorkPr
   const activeService =
     services.find((service) => service.id === activeServiceId) ?? services[0];
 
-  // Preload and pre-decode all service visuals on mount so tab switches are instantaneous
+  // Preload secondary service visuals after initial paint/idle so first load stays fast while tab switches stay instant
   useEffect(() => {
-    const urls = new Set<string>(SERVICE_VISUAL_ENTRIES.map(([, visual]) => visual.src));
-    for (const service of services) {
-      for (const slot of service.workSlots) {
-        const safe = getSafeImageSrc(slot.imageUrl);
-        if (safe) urls.add(safe);
+    const startPreload = () => {
+      const urls = new Set<string>(SERVICE_VISUAL_ENTRIES.map(([, visual]) => visual.src));
+      for (const service of services) {
+        for (const slot of service.workSlots) {
+          const safe = getSafeImageSrc(slot.imageUrl);
+          if (safe) urls.add(safe);
+        }
       }
+
+      urls.forEach((src) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+        if (typeof img.decode === 'function') {
+          img.decode().catch(() => {});
+        }
+      });
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const idleId = win.requestIdleCallback(startPreload, { timeout: 1200 });
+      return () => win.cancelIdleCallback?.(idleId);
     }
 
-    urls.forEach((src) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = src;
-      if (typeof img.decode === 'function') {
-        img.decode().catch(() => {});
-      }
-    });
+    const timer = window.setTimeout(startPreload, 350);
+    return () => window.clearTimeout(timer);
   }, [services]);
 
   useEffect(() => {
@@ -100,13 +115,7 @@ export function ServicesAndWork({ services, onSelectService }: ServicesAndWorkPr
       <span id="work" className="sr-only" aria-hidden="true" />
 
       <div className="max-w-[1240px] mx-auto px-4 sm:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 sm:gap-4"
-        >
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 sm:gap-4">
           <div className="max-w-2xl">
             <p className="text-xs sm:text-sm font-semibold text-[#3B5E0B]">How I Help Your Business</p>
             <h2
@@ -120,7 +129,7 @@ export function ServicesAndWork({ services, onSelectService }: ServicesAndWorkPr
             Tap any of the five services below to see how it helps your business win customers,
             along with project pictures and direct links you can inspect.
           </p>
-        </motion.div>
+        </div>
 
         {/* Mobile-friendly horizontal snap-scrollable service tabs */}
         <p className="mt-4 sm:hidden text-xs font-medium text-[#6C7066]">
@@ -230,9 +239,9 @@ export function ServicesAndWork({ services, onSelectService }: ServicesAndWorkPr
                       src={visual.src}
                       alt={visual.alt}
                       aria-hidden={!isCurrent}
-                      loading="eager"
+                      loading={idx === 0 ? 'eager' : 'lazy'}
                       decoding="async"
-                      fetchPriority={idx === 0 ? 'high' : 'auto'}
+                      fetchPriority={idx === 0 ? 'high' : 'low'}
                       referrerPolicy="no-referrer"
                       className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-150 ${
                         isCurrent ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'

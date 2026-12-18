@@ -14,12 +14,15 @@ import {
   getSafeEmailAddress,
   getSafeHref,
   type ServiceWithWork,
+  type SocialLinkPlaceholder,
 } from '../data/siteContent';
+import { SocialPlatformIcon } from './SocialPlatformIcon';
 
 interface ContactProps {
   founder: FounderProfile;
   contact: ContactDetails;
   services: ServiceWithWork[];
+  socialLinks: SocialLinkPlaceholder[];
   preselectedService: string;
 }
 
@@ -46,7 +49,13 @@ interface SubmissionResult {
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-export function Contact({ founder, contact, services, preselectedService }: ContactProps) {
+export function Contact({
+  founder,
+  contact,
+  services,
+  socialLinks,
+  preselectedService,
+}: ContactProps) {
   const [values, setValues] = useState<FormValues>({
     name: '',
     email: '',
@@ -194,15 +203,9 @@ export function Contact({ founder, contact, services, preselectedService }: Cont
   return (
     <section id="contact" className="py-12 sm:py-24">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start"
-        >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
           {/* Left column: Invitation, Discovery Call booking, & editable email */}
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-5 min-w-0">
             <p className="text-xs sm:text-sm font-semibold text-[#3B5E0B]">Contact</p>
             <h2 className="mt-1.5 sm:mt-2 font-display text-2xl sm:text-4xl font-semibold tracking-tight text-[#171815] text-balance">
               Ready to get started? Tell me what you’re working on.
@@ -262,11 +265,42 @@ export function Contact({ founder, contact, services, preselectedService }: Cont
                   {contact.responseExpectation}
                 </p>
               </div>
+
+              {socialLinks.length > 0 && (
+                <div className="pt-4 border-t border-[#ECEAE3]">
+                  <p className="text-xs font-semibold text-[#6C7066]">Social channels</p>
+                  <div className="mt-2.5 flex flex-col sm:flex-row sm:flex-wrap gap-2">
+                    {socialLinks.map((social, idx) => {
+                      const safeHref = getSafeHref(social.href, '#contact');
+                      const isExternal = safeHref.startsWith('http');
+                      return (
+                        <a
+                          key={`${social.platform}-${idx}`}
+                          href={safeHref}
+                          target={isExternal ? '_blank' : undefined}
+                          rel={isExternal ? 'noopener noreferrer' : undefined}
+                          className="w-full sm:w-auto inline-flex items-center gap-2.5 px-3 py-2 rounded-lg border border-[#DCD9CF] bg-[#F7F6F2] hover:bg-[#ECEAE3] hover:border-[#171815] text-sm font-medium text-[#171815] transition-colors min-h-[44px] min-w-0 max-w-full"
+                        >
+                          <SocialPlatformIcon
+                            platform={social.platform}
+                            href={social.href}
+                            iconUrl={social.iconUrl}
+                            size="sm"
+                          />
+                          <span className="min-w-0 break-words [overflow-wrap:anywhere]">
+                            {social.placeholderLabel || social.platform}
+                          </span>
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
           {/* Right column: Validated contact form connected to /api/contact */}
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7 min-w-0">
             <div className="rounded-2xl border border-[#DCD9CF] bg-white p-5 sm:p-8 overflow-hidden">
               <AnimatePresence mode="wait">
                 {submission ? (
@@ -621,7 +655,7 @@ export function Contact({ founder, contact, services, preselectedService }: Cont
               </AnimatePresence>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

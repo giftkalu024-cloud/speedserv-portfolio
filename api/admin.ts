@@ -4,6 +4,7 @@ import {
   claimInitialAdminPassword,
   createSessionToken,
   deleteInquiryById,
+  externalizePublicMedia,
   getAdminAuthStatus,
   isRateLimited,
   listAllInquiries,
@@ -175,7 +176,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       res.status(200).json({
         ok: true,
         savedToSupabase,
-        content: mergedContent,
+        content: externalizePublicMedia(mergedContent),
         message: savedToSupabase
           ? 'Changes saved to Supabase and published live.'
           : 'Changes saved on the server and published live.',

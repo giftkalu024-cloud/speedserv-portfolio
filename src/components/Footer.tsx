@@ -8,6 +8,7 @@ import {
   type SocialLinkPlaceholder,
 } from '../data/siteContent';
 import { BrandLogo } from './BrandLogo';
+import { SocialPlatformIcon } from './SocialPlatformIcon';
 
 interface FooterProps {
   founder: FounderProfile;
@@ -22,8 +23,8 @@ export function Footer({ founder, contact, socialLinks, onOpenAdmin }: FooterPro
   return (
     <footer className="border-t border-[#DCD9CF] bg-[#ECEAE3]/60 py-10 sm:py-16">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-8">
-        <div className="grid grid-cols-2 md:grid-cols-12 gap-8 md:gap-10 pb-8 sm:pb-10 border-b border-[#DCD9CF]">
-          <div className="col-span-2 md:col-span-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-8 md:gap-10 pb-8 sm:pb-10 border-b border-[#DCD9CF]">
+          <div className="col-span-1 sm:col-span-2 md:col-span-5 min-w-0">
             <a
               href="#top"
               className="inline-flex items-center gap-2.5 font-display text-xl font-bold tracking-tight text-[#171815]"
@@ -52,7 +53,7 @@ export function Footer({ founder, contact, socialLinks, onOpenAdmin }: FooterPro
             </p>
           </div>
 
-          <div className="col-span-1 md:col-span-3">
+          <div className="col-span-1 md:col-span-3 min-w-0">
             <p className="text-xs font-semibold text-[#6C7066]">Navigation</p>
             <ul className="mt-2.5 space-y-1">
               {NAV_LINKS.map((link) => (
@@ -68,21 +69,29 @@ export function Footer({ founder, contact, socialLinks, onOpenAdmin }: FooterPro
             </ul>
           </div>
 
-          <div className="col-span-1 md:col-span-4">
+          <div className="col-span-1 md:col-span-4 min-w-0">
             <p className="text-xs font-semibold text-[#6C7066]">Social links</p>
-            <ul className="mt-2.5 space-y-1">
-              {socialLinks.map((social) => {
+            <ul className="mt-2.5 space-y-1.5">
+              {socialLinks.map((social, idx) => {
                 const safeHref = getSafeHref(social.href, '#contact');
                 const isExternal = safeHref.startsWith('http');
                 return (
-                  <li key={social.platform}>
+                  <li key={`${social.platform}-${idx}`} className="min-w-0">
                     <a
                       href={safeHref}
                       target={isExternal ? '_blank' : undefined}
                       rel={isExternal ? 'noopener noreferrer' : undefined}
-                      className="inline-flex items-center min-h-[40px] text-sm text-[#4D5048] hover:text-[#171815] underline underline-offset-4 decoration-[#DCD9CF] transition-colors"
+                      className="group inline-flex items-center gap-2.5 min-h-[40px] py-1 text-sm text-[#4D5048] hover:text-[#171815] transition-colors min-w-0 max-w-full"
                     >
-                      {social.placeholderLabel || social.platform}
+                      <SocialPlatformIcon
+                        platform={social.platform}
+                        href={social.href}
+                        iconUrl={social.iconUrl}
+                        size="sm"
+                      />
+                      <span className="min-w-0 break-words [overflow-wrap:anywhere] underline underline-offset-4 decoration-[#DCD9CF] group-hover:decoration-[#3B5E0B]">
+                        {social.placeholderLabel || social.platform}
+                      </span>
                     </a>
                   </li>
                 );

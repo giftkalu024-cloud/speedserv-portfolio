@@ -49,6 +49,7 @@ export interface SocialLinkPlaceholder {
   platform: string;
   placeholderLabel: string;
   href: string;
+  iconUrl?: string;
 }
 
 export interface FounderProfile {
@@ -153,7 +154,7 @@ export const FOUNDER_PROFILE: FounderProfile = {
   role: 'Founder & Owner',
   company: 'SpeedServ Media & Marketing',
   headshotUrl: '',
-  aboutImageUrl: '/src/assets/images/about_partner_collaboration_1797251677683.jpg',
+  aboutImageUrl: '/src/assets/images/about_partner_collaboration_fast.webp',
   introVideoUrl: '',
   introVideoPlaceholderLabel: 'Add 30s founder intro video (YouTube or MP4)',
   bookingUrl: '',

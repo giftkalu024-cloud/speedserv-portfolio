@@ -4,6 +4,7 @@ import path from 'node:path';
 import adminHandler from './api/admin.ts';
 import contactHandler from './api/contact.ts';
 import contentHandler from './api/content.ts';
+import mediaHandler from './api/media.ts';
 import { getSupabaseConfig } from './api/_lib/portfolioServer.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -25,6 +26,10 @@ async function startServer() {
 
   app.use('/api/content', express.json({ limit: '16kb' }), (req: Request, res: Response) => {
     void contentHandler(req, res as never);
+  });
+
+  app.get('/api/media', (req: Request, res: Response) => {
+    void mediaHandler(req, res as never);
   });
 
   app.use('/api/contact', express.json({ limit: '16kb' }), (req: Request, res: Response) => {

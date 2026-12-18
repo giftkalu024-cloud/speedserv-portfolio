@@ -1,28 +1,27 @@
 import { Users } from 'lucide-react';
-import { motion } from 'motion/react';
+import aboutCollaborationImg from '../assets/images/about_partner_collaboration_fast.webp';
 import { type FounderProfile, getSafeImageSrc } from '../data/siteContent';
 
-const DEFAULT_ABOUT_IMAGE = '/src/assets/images/about_partner_collaboration_1797251677683.jpg';
+const LEGACY_ABOUT_IMAGE = '/src/assets/images/about_partner_collaboration_1797251677683.jpg';
+const FAST_ABOUT_PATH = '/src/assets/images/about_partner_collaboration_fast.webp';
 
 interface AboutProps {
   founder: FounderProfile;
 }
 
 export function About({ founder }: AboutProps) {
-  const aboutImgSrc = getSafeImageSrc(founder.aboutImageUrl) || DEFAULT_ABOUT_IMAGE;
+  const rawSafe = getSafeImageSrc(founder.aboutImageUrl);
+  const aboutImgSrc =
+    !rawSafe || rawSafe === LEGACY_ABOUT_IMAGE || rawSafe === FAST_ABOUT_PATH
+      ? aboutCollaborationImg
+      : rawSafe;
 
   return (
     <section id="about" className="py-12 sm:py-20 border-b border-[#DCD9CF]">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-stretch">
           {/* Left column: Documentary collaboration visual */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5 order-2 lg:order-1"
-          >
+          <div className="lg:col-span-5 order-2 lg:order-1">
             <div className="relative aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[360px] rounded-2xl overflow-hidden border border-[#DCD9CF] bg-[#ECEAE3]">
               <div
                 aria-hidden="true"
@@ -34,20 +33,16 @@ export function About({ founder }: AboutProps) {
               <img
                 src={aboutImgSrc}
                 alt={`${founder.name} collaborating with a business owner on their digital strategy`}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="relative z-10 w-full h-full object-cover"
               />
             </div>
-          </motion.div>
+          </div>
 
           {/* Right column: About Gift Kalu & SpeedServ Media & Marketing */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.42, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7 order-1 lg:order-2 flex flex-col justify-center"
-          >
+          <div className="lg:col-span-7 order-1 lg:order-2 flex flex-col justify-center">
             <p className="text-xs sm:text-sm font-semibold text-[#3B5E0B]">
               About {founder.name} &amp; {founder.company}
             </p>
@@ -89,7 +84,7 @@ export function About({ founder }: AboutProps) {
                 </dd>
               </div>
             </dl>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

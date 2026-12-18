@@ -14,13 +14,7 @@ export function Faq() {
     <section id="faq" className="py-12 sm:py-20 border-b border-[#DCD9CF]">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-14 items-start">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5"
-          >
+          <div className="lg:col-span-5">
             <p className="text-xs sm:text-sm font-semibold text-[#3B5E0B]">Common Questions</p>
             <h2 className="mt-1.5 sm:mt-2 font-display text-2xl sm:text-4xl font-semibold tracking-tight text-[#171815] text-balance">
               Straight answers before you reach out
@@ -29,7 +23,7 @@ export function Faq() {
               Working with a digital partner should feel clear from day one. Here are the questions
               business owners ask most often.
             </p>
-          </motion.div>
+          </div>
 
           <div className="lg:col-span-7 divide-y divide-[#DCD9CF] border-y border-[#DCD9CF]">
             {FAQ_ITEMS.map((item) => {

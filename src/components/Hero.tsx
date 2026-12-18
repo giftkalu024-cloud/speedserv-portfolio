@@ -44,42 +44,22 @@ export function Hero({ founder }: HeroProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-stretch">
           {/* Left column: Staggered founder-led editorial statement */}
           <div className="lg:col-span-7 flex flex-col justify-center">
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
-              className="text-xs sm:text-sm font-semibold text-[#3B5E0B] tracking-tight"
-            >
+            <p className="text-xs sm:text-sm font-semibold text-[#3B5E0B] tracking-tight">
               {founder.name} · {founder.role}, {founder.company}
-            </motion.p>
+            </p>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-2.5 sm:mt-3 font-display text-[clamp(1.85rem,7vw,3.65rem)] font-semibold leading-[1.08] tracking-tight text-[#171815] text-balance max-w-2xl"
-            >
+            <h1 className="mt-2.5 sm:mt-3 font-display text-[clamp(1.85rem,7vw,3.65rem)] font-semibold leading-[1.08] tracking-tight text-[#171815] text-balance max-w-2xl">
               When customers search for what you sell, make sure yours is the business they trust
               and call.
-            </motion.h1>
+            </h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-3.5 sm:mt-4 text-[15px] sm:text-lg leading-relaxed text-[#4D5048] max-w-[58ch]"
-            >
+            <p className="mt-3.5 sm:mt-4 text-[15px] sm:text-lg leading-relaxed text-[#4D5048] max-w-[58ch]">
               I’m {founder.name}, founder of {founder.company}. I help business owners replace
               outdated pages and confusing marketing with clear websites, sales funnels, ecommerce
               stores, and Google Business Profiles built to bring in real inquiries.
-            </motion.p>
+            </p>
 
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.42, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-5 sm:mt-6 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:gap-4"
-            >
+            <div className="mt-5 sm:mt-6 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:gap-4">
               <motion.a
                 href={hasBookingUrl ? safeBookingHref : '#contact'}
                 target={hasBookingUrl ? '_blank' : undefined}
@@ -109,16 +89,11 @@ export function Hero({ founder }: HeroProps) {
                 <span>See what I build</span>
                 <ArrowDown className="w-4 h-4 shrink-0" aria-hidden="true" />
               </a>
-            </motion.div>
+            </div>
           </div>
 
-          {/* Right column: Animated Founder Identity, Portrait & 30s Intro Video card */}
-          <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.48, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5"
-          >
+          {/* Right column: Founder Identity, Portrait & 30s Intro Video card */}
+          <div className="lg:col-span-5">
             <motion.div
               whileHover={{ y: -3 }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
@@ -162,7 +137,7 @@ export function Hero({ founder }: HeroProps) {
               </div>
 
               {/* Action row: 30s Intro Video + LinkedIn profile */}
-              <div className="pt-3 border-t border-[#ECEAE3] grid grid-cols-1 xs:grid-cols-2 sm:flex sm:flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+              <div className="pt-3 border-t border-[#ECEAE3] flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-2.5 sm:gap-3">
                 <button
                   type="button"
                   onClick={() => setIntroModalOpen(true)}
@@ -178,13 +153,13 @@ export function Hero({ founder }: HeroProps) {
                   href={getSafeHref(founder.linkedinUrl, '#contact')}
                   target={founder.linkedinUrl.startsWith('http') ? '_blank' : undefined}
                   rel={founder.linkedinUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
-                  className="inline-flex items-center justify-center sm:justify-start min-h-[44px] text-xs sm:text-sm font-semibold text-[#3B5E0B] hover:text-[#171815] underline underline-offset-4 transition-colors"
+                  className="inline-flex items-center justify-center sm:justify-start min-h-[44px] text-center sm:text-left text-xs sm:text-sm font-semibold text-[#3B5E0B] hover:text-[#171815] underline underline-offset-4 transition-colors min-w-0 max-w-full break-words [overflow-wrap:anywhere]"
                 >
                   {founder.linkedinPlaceholderLabel}
                 </a>
               </div>
             </motion.div>
-          </motion.div>
+          </div>
         </div>
       </div>
 

@@ -28,7 +28,9 @@ import {
   type PortfolioSiteContent,
   type WorkProjectSlot,
 } from '../data/siteContent';
+import aboutCollaborationImg from '../assets/images/about_partner_collaboration_fast.webp';
 import { BrandLogo } from './BrandLogo';
+import { detectSocialPlatform, SocialPlatformIcon } from './SocialPlatformIcon';
 
 interface InquiryItem {
   id: string;
@@ -89,14 +91,18 @@ async function compressImageFileToDataUrl(file: File, maxDimension = 1200): Prom
     }
     ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
 
-    const webpUrl = canvas.toDataURL('image/webp', 0.82);
+    const webpUrl = canvas.toDataURL('image/webp', 0.78);
     if (webpUrl.startsWith('data:image/webp;base64,')) {
       return webpUrl;
     }
-    return canvas.toDataURL('image/jpeg', 0.84);
+    return canvas.toDataURL('image/jpeg', 0.8);
   } finally {
     URL.revokeObjectURL(objectUrl);
   }
+}
+
+function cloneSiteContent(content: PortfolioSiteContent): PortfolioSiteContent {
+  return JSON.parse(JSON.stringify(content)) as PortfolioSiteContent;
 }
 
 export function AdminDashboard({
@@ -114,7 +120,7 @@ export function AdminDashboard({
   const [authError, setAuthError] = useState<string | null>(null);
 
   const [activeTab, setActiveTab] = useState<AdminTab>('inquiries');
-  const [draft, setDraft] = useState<PortfolioSiteContent>(() => structuredClone(siteContent));
+  const [draft, setDraft] = useState<PortfolioSiteContent>(() => cloneSiteContent(siteContent));
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [selectedServiceId, setSelectedServiceId] = useState<string>(
     siteContent.services[0]?.id ?? ''
@@ -136,7 +142,7 @@ export function AdminDashboard({
 
   useEffect(() => {
     if (!hasUnsavedChanges) {
-      setDraft(structuredClone(siteContent));
+      setDraft(cloneSiteContent(siteContent));
     }
   }, [siteContent, hasUnsavedChanges]);
 
@@ -395,7 +401,7 @@ export function AdminDashboard({
     setUploadBusyKey('headshot');
     setSaveFeedback(null);
     try {
-      const compressed = await compressImageFileToDataUrl(file, 960);
+      const compressed = await compressImageFileToDataUrl(file, 480);
       updateDraft((prev) => ({
         ...prev,
         founder: { ...prev.founder, headshotUrl: compressed },
@@ -417,7 +423,7 @@ export function AdminDashboard({
     setUploadBusyKey('aboutImage');
     setSaveFeedback(null);
     try {
-      const compressed = await compressImageFileToDataUrl(file, 1200);
+      const compressed = await compressImageFileToDataUrl(file, 960);
       updateDraft((prev) => ({
         ...prev,
         founder: { ...prev.founder, aboutImageUrl: compressed },
@@ -443,7 +449,7 @@ export function AdminDashboard({
     setUploadBusyKey(slotId);
     setSaveFeedback(null);
     try {
-      const compressed = await compressImageFileToDataUrl(file, 1200);
+      const compressed = await compressImageFileToDataUrl(file, 960);
       updateDraft((prev) => ({
         ...prev,
         services: prev.services.map((service) =>
@@ -461,6 +467,30 @@ export function AdminDashboard({
       setSaveFeedback({
         type: 'error',
         text: err instanceof Error ? err.message : 'Unable to process project picture.',
+      });
+    } finally {
+      setUploadBusyKey(null);
+    }
+  };
+
+  const handleSocialIconUpload = async (idx: number, e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploadBusyKey(`social-${idx}`);
+    setSaveFeedback(null);
+    try {
+      const compressed = await compressImageFileToDataUrl(file, 160);
+      updateDraft((prev) => ({
+        ...prev,
+        socialLinks: prev.socialLinks.map((s, sIdx) =>
+          sIdx === idx ? { ...s, iconUrl: compressed } : s
+        ),
+      }));
+    } catch (err) {
+      setSaveFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Unable to process social icon photo.',
       });
     } finally {
       setUploadBusyKey(null);
@@ -1224,9 +1254,17 @@ export function AdminDashboard({
                   <div className="aspect-[4/3] rounded-xl border border-[#DCD9CF] bg-[#ECEAE3] overflow-hidden flex items-center justify-center">
                     <img
                       src={
-                        getSafeImageSrc(draft.founder.aboutImageUrl) ||
-                        FOUNDER_PROFILE.aboutImageUrl ||
-                        '/src/assets/images/about_partner_collaboration_1797251677683.jpg'
+                        (() => {
+                          const safe = getSafeImageSrc(draft.founder.aboutImageUrl);
+                          if (
+                            !safe ||
+                            safe === '/src/assets/images/about_partner_collaboration_1797251677683.jpg' ||
+                            safe === '/src/assets/images/about_partner_collaboration_fast.webp'
+                          ) {
+                            return aboutCollaborationImg;
+                          }
+                          return safe;
+                        })()
                       }
                       alt="About section preview"
                       className="w-full h-full object-cover"
@@ -1394,9 +1432,15 @@ export function AdminDashboard({
 
               <div className="rounded-2xl border border-[#DCD9CF] bg-white p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-display text-xl font-semibold text-[#171815]">
-                    Footer Social Links
-                  </h3>
+                  <div>
+                    <h3 className="font-display text-xl font-semibold text-[#171815]">
+                      Social Links &amp; Icons
+                    </h3>
+                    <p className="mt-1 text-xs text-[#6C7066]">
+                      Type any social media name (LinkedIn, Instagram, TikTok, WhatsApp, YouTube, X,
+                      Facebook, etc.) to set its icon automatically, or upload your own icon photo.
+                    </p>
+                  </div>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
@@ -1405,7 +1449,12 @@ export function AdminDashboard({
                           ...prev,
                           socialLinks: [
                             ...prev.socialLinks,
-                            { platform: 'YouTube', placeholderLabel: 'YouTube Channel', href: '' },
+                            {
+                              platform: 'Instagram',
+                              placeholderLabel: 'Follow on Instagram',
+                              href: '',
+                              iconUrl: '',
+                            },
                           ],
                         }))
                       }
@@ -1433,72 +1482,179 @@ export function AdminDashboard({
                 </div>
 
                 <div className="space-y-3">
-                  {draft.socialLinks.map((social, idx) => (
-                    <div
-                      key={`${social.platform}-${idx}`}
-                      className="rounded-xl border border-[#ECEAE3] bg-[#F7F6F2] p-3.5 space-y-2.5"
-                    >
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <input
-                          type="text"
-                          value={social.platform}
-                          placeholder="Platform (e.g. LinkedIn)"
-                          onChange={(e) =>
-                            updateDraft((prev) => ({
-                              ...prev,
-                              socialLinks: prev.socialLinks.map((s, sIdx) =>
-                                sIdx === idx ? { ...s, platform: e.target.value } : s
-                              ),
-                            }))
-                          }
-                          className="rounded-lg border border-[#DCD9CF] bg-white px-3 py-2 text-sm"
-                        />
-                        <input
-                          type="text"
-                          value={social.placeholderLabel}
-                          placeholder="Display label"
-                          onChange={(e) =>
-                            updateDraft((prev) => ({
-                              ...prev,
-                              socialLinks: prev.socialLinks.map((s, sIdx) =>
-                                sIdx === idx ? { ...s, placeholderLabel: e.target.value } : s
-                              ),
-                            }))
-                          }
-                          className="rounded-lg border border-[#DCD9CF] bg-white px-3 py-2 text-sm"
-                        />
+                  {draft.socialLinks.map((social, idx) => {
+                    const hasCustomIcon = Boolean(getSafeImageSrc(social.iconUrl));
+                    const detected = detectSocialPlatform(social.platform, social.href);
+
+                    return (
+                      <div
+                        key={`social-link-${idx}`}
+                        className="rounded-xl border border-[#ECEAE3] bg-[#F7F6F2] p-4 space-y-3"
+                      >
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#ECEAE3]">
+                          <div className="flex items-center gap-3">
+                            <SocialPlatformIcon
+                              platform={social.platform}
+                              href={social.href}
+                              iconUrl={social.iconUrl}
+                              size="lg"
+                            />
+                            <div>
+                              <p className="text-sm font-semibold text-[#171815]">
+                                {social.platform.trim() || 'Social Platform'}
+                              </p>
+                              <p className="text-xs text-[#6C7066]">
+                                {hasCustomIcon
+                                  ? 'Using custom icon photo'
+                                  : detected
+                                    ? `Auto icon matched: ${detected.label}`
+                                    : 'Default globe icon — type a platform name or upload a photo'}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2">
+                            <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#171815] hover:bg-[#2B2D28] text-white text-xs font-semibold cursor-pointer transition-colors min-h-[38px]">
+                              {uploadBusyKey === `social-${idx}` ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#A3E635]" />
+                              ) : (
+                                <Upload className="w-3.5 h-3.5 text-[#A3E635]" />
+                              )}
+                              <span>{hasCustomIcon ? 'Change icon photo' : 'Upload icon photo'}</span>
+                              <input
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp,image/gif"
+                                onChange={(e) => handleSocialIconUpload(idx, e)}
+                                className="sr-only"
+                              />
+                            </label>
+
+                            {social.iconUrl && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateDraft((prev) => ({
+                                    ...prev,
+                                    socialLinks: prev.socialLinks.map((s, sIdx) =>
+                                      sIdx === idx ? { ...s, iconUrl: '' } : s
+                                    ),
+                                  }))
+                                }
+                                className="px-3 py-2 rounded-lg border border-[#DCD9CF] bg-white hover:bg-[#ECEAE3] text-xs font-semibold text-[#4D5048] hover:text-[#171815] min-h-[38px]"
+                              >
+                                Use auto icon
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#6C7066] mb-1">
+                              Social media name (auto-selects icon)
+                            </label>
+                            <input
+                              type="text"
+                              value={social.platform}
+                              placeholder="e.g. Instagram, TikTok, WhatsApp, LinkedIn"
+                              onChange={(e) =>
+                                updateDraft((prev) => ({
+                                  ...prev,
+                                  socialLinks: prev.socialLinks.map((s, sIdx) =>
+                                    sIdx === idx ? { ...s, platform: e.target.value } : s
+                                  ),
+                                }))
+                              }
+                              className="w-full rounded-lg border border-[#DCD9CF] bg-white px-3 py-2 text-sm"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#6C7066] mb-1">
+                              Display label
+                            </label>
+                            <input
+                              type="text"
+                              value={social.placeholderLabel}
+                              placeholder="e.g. @speedservmedia"
+                              onChange={(e) =>
+                                updateDraft((prev) => ({
+                                  ...prev,
+                                  socialLinks: prev.socialLinks.map((s, sIdx) =>
+                                    sIdx === idx ? { ...s, placeholderLabel: e.target.value } : s
+                                  ),
+                                }))
+                              }
+                              className="w-full rounded-lg border border-[#DCD9CF] bg-white px-3 py-2 text-sm"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#6C7066] mb-1">
+                              Profile link URL
+                            </label>
+                            <input
+                              type="url"
+                              value={social.href}
+                              placeholder="https://..."
+                              onChange={(e) =>
+                                updateDraft((prev) => ({
+                                  ...prev,
+                                  socialLinks: prev.socialLinks.map((s, sIdx) =>
+                                    sIdx === idx ? { ...s, href: e.target.value } : s
+                                  ),
+                                }))
+                              }
+                              className="w-full rounded-lg border border-[#DCD9CF] bg-white px-3 py-2 text-sm"
+                            />
+                          </div>
+                          <div className="flex items-end gap-2">
+                            <div className="flex-1">
+                              <label className="block text-[11px] font-semibold text-[#6C7066] mb-1">
+                                Optional custom icon photo URL
+                              </label>
+                              <input
+                                type="url"
+                                value={
+                                  social.iconUrl && social.iconUrl.startsWith('data:')
+                                    ? ''
+                                    : social.iconUrl || ''
+                                }
+                                placeholder={
+                                  social.iconUrl && social.iconUrl.startsWith('data:')
+                                    ? 'Uploaded custom photo active'
+                                    : 'Leave empty for auto icon, or paste image URL'
+                                }
+                                onChange={(e) =>
+                                  updateDraft((prev) => ({
+                                    ...prev,
+                                    socialLinks: prev.socialLinks.map((s, sIdx) =>
+                                      sIdx === idx ? { ...s, iconUrl: e.target.value } : s
+                                    ),
+                                  }))
+                                }
+                                className="w-full rounded-lg border border-[#DCD9CF] bg-white px-3 py-2 text-sm"
+                              />
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateDraft((prev) => ({
+                                  ...prev,
+                                  socialLinks: prev.socialLinks.filter((_, sIdx) => sIdx !== idx),
+                                }))
+                              }
+                              aria-label={`Remove ${social.platform}`}
+                              className="p-2.5 rounded-lg border border-[#DCD9CF] bg-white text-[#6C7066] hover:text-red-700 hover:border-red-300 min-h-[38px]"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="url"
-                          value={social.href}
-                          placeholder="https://..."
-                          onChange={(e) =>
-                            updateDraft((prev) => ({
-                              ...prev,
-                              socialLinks: prev.socialLinks.map((s, sIdx) =>
-                                sIdx === idx ? { ...s, href: e.target.value } : s
-                              ),
-                            }))
-                          }
-                          className="flex-1 rounded-lg border border-[#DCD9CF] bg-white px-3 py-2 text-sm"
-                        />
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateDraft((prev) => ({
-                              ...prev,
-                              socialLinks: prev.socialLinks.filter((_, sIdx) => sIdx !== idx),
-                            }))
-                          }
-                          aria-label={`Remove ${social.platform}`}
-                          className="p-2 rounded-lg text-[#6C7066] hover:text-red-700"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>

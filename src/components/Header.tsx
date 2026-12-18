@@ -4,7 +4,11 @@ import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
 import { NAV_LINKS } from '../data/siteContent';
 import { BrandLogo } from './BrandLogo';
 
-export function Header() {
+interface HeaderProps {
+  onNavigateSection?: (href: string) => void;
+}
+
+export function Header({ onNavigateSection }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -13,8 +17,12 @@ export function Header() {
     restDelta: 0.001,
   });
 
-  const handleLinkClick = () => {
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     setMobileMenuOpen(false);
+    if (onNavigateSection) {
+      e.preventDefault();
+      onNavigateSection(href);
+    }
   };
 
   return (
@@ -23,6 +31,7 @@ export function Header() {
         {/* Zone 1: Clean logo mark + single-line brand wordmark */}
         <a
           href="#top"
+          onClick={(e) => handleLinkClick(e, '#top')}
           className="inline-flex items-center gap-2 font-display text-lg sm:text-[22px] font-semibold tracking-tight text-[#171815] whitespace-nowrap shrink-0 min-h-[44px]"
         >
           <BrandLogo size="md" />
@@ -38,6 +47,7 @@ export function Header() {
             <a
               key={link.href}
               href={link.href}
+              onClick={(e) => handleLinkClick(e, link.href)}
               className="hover:text-[#171815] underline-offset-4 hover:underline decoration-[#3B5E0B] decoration-2 transition-colors duration-150 whitespace-nowrap shrink-0 py-1"
             >
               {link.label}
@@ -49,6 +59,7 @@ export function Header() {
         <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
           <a
             href="#contact"
+            onClick={(e) => handleLinkClick(e, '#contact')}
             className="btn-3d-lime inline-flex items-center justify-center px-4 sm:px-4.5 py-2 text-xs sm:text-sm font-semibold text-[#171815] bg-[#A3E635] hover:bg-[#93D826] rounded-lg whitespace-nowrap shrink-0 min-h-[40px] sm:min-h-[42px]"
           >
             <span
@@ -100,7 +111,7 @@ export function Header() {
                 >
                   <a
                     href={link.href}
-                    onClick={handleLinkClick}
+                    onClick={(e) => handleLinkClick(e, link.href)}
                     className="flex items-center justify-between min-h-[48px] px-4 rounded-xl bg-white border border-[#DCD9CF]/80 text-base font-medium text-[#171815] active:bg-[#ECEAE3] transition-colors duration-150"
                   >
                     <span>{link.label}</span>

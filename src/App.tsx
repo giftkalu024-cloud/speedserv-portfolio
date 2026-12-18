@@ -28,6 +28,10 @@ const AdminDashboard = lazy(() =>
   import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
 );
 
+const ServiceWorkPage = lazy(() =>
+  import('./components/ServiceWorkPage').then((m) => ({ default: m.ServiceWorkPage }))
+);
+
 const PUBLIC_CONTENT_CACHE_KEY = 'speedserv_public_content_v1';
 
 class AppErrorBoundary extends Component<
@@ -101,12 +105,32 @@ function checkAdminRoute(): boolean {
   }
 }
 
+function checkServiceRoute(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const pathMatch = window.location.pathname.match(/^\/services\/([^/]+)\/?$/);
+    if (pathMatch?.[1]) {
+      return decodeURIComponent(pathMatch[1]);
+    }
+    const hashMatch = window.location.hash.match(/^#service\/([^/]+)$/);
+    if (hashMatch?.[1]) {
+      return decodeURIComponent(hashMatch[1]);
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
   const [selectedService, setSelectedService] = useState<string>('');
   const [siteContent, setSiteContent] = useState<PortfolioSiteContent>(() =>
     readCachedPublicContent()
   );
   const [isAdminView, setIsAdminView] = useState<boolean>(() => checkAdminRoute());
+  const [activeServiceSlug, setActiveServiceSlug] = useState<string | null>(() =>
+    checkServiceRoute()
+  );
   // Owner session token stays strictly in React memory (never persisted in localStorage)
   const [adminToken, setAdminToken] = useState<string | null>(null);
 
@@ -141,6 +165,7 @@ export default function App() {
   useEffect(() => {
     const syncRoute = () => {
       setIsAdminView(checkAdminRoute());
+      setActiveServiceSlug(checkServiceRoute());
     };
     window.addEventListener('hashchange', syncRoute);
     window.addEventListener('popstate', syncRoute);
@@ -152,20 +177,68 @@ export default function App() {
 
   const openAdmin = useCallback(() => {
     setIsAdminView(true);
+    setActiveServiceSlug(null);
     if (window.location.hash !== '#admin') {
-      window.history.pushState(null, '', '#admin');
+      window.history.pushState(null, '', '/#admin');
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   const closeAdmin = useCallback(() => {
     setIsAdminView(false);
+    setActiveServiceSlug(null);
     const url = new URL(window.location.href);
     url.searchParams.delete('admin');
-    url.hash = '#top';
-    window.history.replaceState(null, '', `${url.pathname}${url.search}#top`);
+    window.history.replaceState(null, '', `/#top`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
+
+  const openServicePage = useCallback((serviceId: string) => {
+    setIsAdminView(false);
+    setActiveServiceSlug(serviceId);
+    window.history.pushState(null, '', `/services/${encodeURIComponent(serviceId)}`);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const navigateHomeSection = useCallback((href = '#top') => {
+    const cleanHash = href.startsWith('#') ? href : `#${href}`;
+    const targetId = cleanHash.slice(1);
+    const wasOnSubpage = activeServiceSlug !== null || isAdminView;
+
+    setIsAdminView(false);
+    setActiveServiceSlug(null);
+    window.history.pushState(null, '', `/${cleanHash === '#top' ? '' : cleanHash}`);
+
+    window.requestAnimationFrame(() => {
+      if (targetId === 'top' || !targetId) {
+        window.scrollTo({ top: 0, behavior: wasOnSubpage ? 'auto' : 'smooth' });
+        return;
+      }
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: wasOnSubpage ? 'auto' : 'smooth', block: 'start' });
+      }
+    });
+  }, [activeServiceSlug, isAdminView]);
+
+  const handleInquireFromServicePage = useCallback(
+    (serviceValue: string) => {
+      setSelectedService(serviceValue);
+      setActiveServiceSlug(null);
+      window.history.pushState(null, '', '/#contact');
+      window.requestAnimationFrame(() => {
+        const contactEl = document.getElementById('contact');
+        if (contactEl) {
+          contactEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    },
+    []
+  );
+
+  const matchedServicePage = activeServiceSlug
+    ? siteContent.services.find((s) => s.id === activeServiceSlug) ?? null
+    : null;
 
   return (
     <AppErrorBoundary>
@@ -199,31 +272,52 @@ export default function App() {
               Skip to main content
             </a>
 
-            <Header />
+            <Header onNavigateSection={navigateHomeSection} />
 
-            <main id="main-content" className="flex-1">
-              <Hero founder={siteContent.founder} />
-              <ServicesAndWork
-                services={siteContent.services}
-                onSelectService={(service) => setSelectedService(service)}
-              />
-              <Process />
-              <Testimonials testimonials={siteContent.testimonials} />
-              <About founder={siteContent.founder} />
-              <Faq />
-              <Contact
-                founder={siteContent.founder}
-                contact={siteContent.contact}
-                services={siteContent.services}
-                socialLinks={siteContent.socialLinks}
-                preselectedService={selectedService}
-              />
+            <main id="main-content" className="flex-1 flex flex-col">
+              {matchedServicePage ? (
+                <Suspense
+                  fallback={
+                    <div className="flex-1 bg-[#F7F6F2] text-[#171815] flex items-center justify-center p-8 text-sm font-medium">
+                      Loading service showcase...
+                    </div>
+                  }
+                >
+                  <ServiceWorkPage
+                    service={matchedServicePage}
+                    allServices={siteContent.services}
+                    onSelectOtherService={openServicePage}
+                    onBackToServices={() => navigateHomeSection('#services-work')}
+                    onInquireService={handleInquireFromServicePage}
+                  />
+                </Suspense>
+              ) : (
+                <>
+                  <Hero founder={siteContent.founder} />
+                  <ServicesAndWork
+                    services={siteContent.services}
+                    onOpenService={openServicePage}
+                  />
+                  <Process />
+                  <Testimonials testimonials={siteContent.testimonials} />
+                  <About founder={siteContent.founder} />
+                  <Faq />
+                  <Contact
+                    founder={siteContent.founder}
+                    contact={siteContent.contact}
+                    services={siteContent.services}
+                    socialLinks={siteContent.socialLinks}
+                    preselectedService={selectedService}
+                  />
+                </>
+              )}
             </main>
 
             <Footer
               founder={siteContent.founder}
               contact={siteContent.contact}
               onOpenAdmin={openAdmin}
+              onNavigateSection={navigateHomeSection}
             />
           </div>
         )}

@@ -11,10 +11,23 @@ interface FooterProps {
   founder: FounderProfile;
   contact: ContactDetails;
   onOpenAdmin: () => void;
+  onNavigateSection?: (href: string) => void;
 }
 
-export function Footer({ founder, contact, onOpenAdmin }: FooterProps) {
+export function Footer({
+  founder,
+  contact,
+  onOpenAdmin,
+  onNavigateSection,
+}: FooterProps) {
   const currentYear = new Date().getFullYear();
+
+  const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (onNavigateSection) {
+      e.preventDefault();
+      onNavigateSection(href);
+    }
+  };
 
   return (
     <footer className="border-t border-white/15 bg-[#171815] text-[#F7F6F2] py-10 sm:py-16">
@@ -23,6 +36,7 @@ export function Footer({ founder, contact, onOpenAdmin }: FooterProps) {
           <div className="col-span-1 md:col-span-7 min-w-0">
             <a
               href="#top"
+              onClick={(e) => handleNav(e, '#top')}
               className="inline-flex items-center gap-2.5 font-display text-xl font-bold tracking-tight text-white"
             >
               <span className="inline-flex rounded-[9px] ring-1 ring-white/20">
@@ -58,6 +72,7 @@ export function Footer({ founder, contact, onOpenAdmin }: FooterProps) {
                 <li key={link.href}>
                   <a
                     href={link.href}
+                    onClick={(e) => handleNav(e, link.href)}
                     className="inline-flex items-center min-h-[40px] text-sm text-[#D1D0C8] hover:text-[#A3E635] transition-colors"
                   >
                     {link.label}

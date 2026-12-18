@@ -14,15 +14,12 @@ import {
   getSafeEmailAddress,
   getSafeHref,
   type ServiceWithWork,
-  type SocialLinkPlaceholder,
 } from '../data/siteContent';
-import { SocialPlatformIcon } from './SocialPlatformIcon';
 
 interface ContactProps {
   founder: FounderProfile;
   contact: ContactDetails;
   services: ServiceWithWork[];
-  socialLinks: SocialLinkPlaceholder[];
   preselectedService: string;
 }
 
@@ -53,7 +50,6 @@ export function Contact({
   founder,
   contact,
   services,
-  socialLinks,
   preselectedService,
 }: ContactProps) {
   const [values, setValues] = useState<FormValues>({
@@ -201,7 +197,7 @@ export function Contact({
   };
 
   return (
-    <section id="contact" className="py-12 sm:py-24">
+    <section id="contact" className="py-12 sm:py-24 bg-[#EFF4E5]">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
           {/* Left column: Invitation, Discovery Call booking, & editable email */}
@@ -224,7 +220,7 @@ export function Contact({
               pressure.
             </p>
 
-            <div className="mt-6 sm:mt-8 rounded-2xl border border-[#DCD9CF] bg-white p-5 sm:p-6 space-y-4 sm:space-y-5">
+            <div className="mt-6 sm:mt-8 rounded-2xl border border-[#D8E2C7] bg-white p-5 sm:p-6 space-y-4 sm:space-y-5">
               {/* Direct Discovery Call Calendar Booking */}
               <div>
                 <p className="text-xs font-semibold text-[#6C7066]">
@@ -273,43 +269,12 @@ export function Contact({
                   {contact.responseExpectation}
                 </p>
               </div>
-
-              {socialLinks.length > 0 && (
-                <div className="pt-4 border-t border-[#ECEAE3]">
-                  <p className="text-xs font-semibold text-[#6C7066]">Social channels</p>
-                  <div className="mt-2.5 flex flex-col sm:flex-row sm:flex-wrap gap-2">
-                    {socialLinks.map((social, idx) => {
-                      const safeHref = getSafeHref(social.href, '#contact');
-                      const isExternal = safeHref.startsWith('http');
-                      return (
-                        <a
-                          key={`${social.platform}-${idx}`}
-                          href={safeHref}
-                          target={isExternal ? '_blank' : undefined}
-                          rel={isExternal ? 'noopener noreferrer' : undefined}
-                          className="w-full sm:w-auto inline-flex items-center gap-2.5 px-3 py-2 rounded-lg border border-[#DCD9CF] bg-[#F7F6F2] hover:bg-[#ECEAE3] hover:border-[#171815] text-sm font-medium text-[#171815] transition-colors min-h-[44px] min-w-0 max-w-full"
-                        >
-                          <SocialPlatformIcon
-                            platform={social.platform}
-                            href={social.href}
-                            iconUrl={social.iconUrl}
-                            size="sm"
-                          />
-                          <span className="min-w-0 break-words [overflow-wrap:anywhere]">
-                            {social.placeholderLabel || social.platform}
-                          </span>
-                        </a>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
             </div>
           </div>
 
           {/* Right column: Validated contact form connected to /api/contact */}
           <div className="lg:col-span-7 min-w-0">
-            <div className="rounded-2xl border border-[#DCD9CF] bg-white p-5 sm:p-8 overflow-hidden">
+            <div className="rounded-2xl border border-[#D8E2C7] bg-white p-5 sm:p-8 overflow-hidden">
               <AnimatePresence mode="wait">
                 {submission ? (
                   <motion.div

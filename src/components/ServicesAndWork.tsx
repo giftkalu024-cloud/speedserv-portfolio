@@ -109,7 +109,7 @@ export function ServicesAndWork({ services, onSelectService }: ServicesAndWorkPr
     <section
       id="services-work"
       aria-labelledby="services-work-heading"
-      className="py-10 sm:py-16 border-b border-[#DCD9CF]"
+      className="py-10 sm:py-16 bg-[#EFF4E5] border-y border-[#D8E2C7]"
     >
       <span id="services" className="sr-only" aria-hidden="true" />
       <span id="work" className="sr-only" aria-hidden="true" />

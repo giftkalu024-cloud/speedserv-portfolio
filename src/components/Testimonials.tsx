@@ -7,7 +7,7 @@ interface TestimonialsProps {
 
 export function Testimonials({ testimonials }: TestimonialsProps) {
   return (
-    <section id="testimonials" className="py-12 sm:py-20 border-b border-[#DCD9CF]">
+    <section id="testimonials" className="py-12 sm:py-20 bg-[#F7F6F2] border-b border-[#DCD9CF]">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 sm:gap-4">
           <div className="max-w-2xl">

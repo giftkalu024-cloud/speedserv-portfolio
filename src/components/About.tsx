@@ -17,7 +17,7 @@ export function About({ founder }: AboutProps) {
       : rawSafe;
 
   return (
-    <section id="about" className="py-12 sm:py-20 border-b border-[#DCD9CF]">
+    <section id="about" className="py-12 sm:py-20 bg-[#ECEAE3] border-b border-[#DCD9CF]">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-stretch">
           {/* Left column: Documentary collaboration visual */}

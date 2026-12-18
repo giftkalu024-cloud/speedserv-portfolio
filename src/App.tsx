@@ -215,7 +215,6 @@ export default function App() {
                 founder={siteContent.founder}
                 contact={siteContent.contact}
                 services={siteContent.services}
-                socialLinks={siteContent.socialLinks}
                 preselectedService={selectedService}
               />
             </main>

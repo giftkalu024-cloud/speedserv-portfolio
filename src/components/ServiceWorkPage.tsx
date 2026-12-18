@@ -57,6 +57,15 @@ interface ServiceWorkPageProps {
   onInquireService: (serviceValue: string) => void;
 }
 
+function formatClickHereLabel(label: string | undefined): string {
+  const trimmed = (label ?? '').trim();
+  if (!trimmed) return 'Click here to see project';
+  if (/^click here\b/i.test(trimmed)) return trimmed;
+  const cleaned = trimmed.replace(/^(visit|view|watch|open|see|check out)\s+/i, '').trim();
+  if (!cleaned) return 'Click here to see project';
+  return `Click here to see ${cleaned.charAt(0).toLowerCase()}${cleaned.slice(1)}`;
+}
+
 export function ServiceWorkPage({
   service,
   allServices,
@@ -191,8 +200,8 @@ export function ServiceWorkPage({
               <p className="mt-2 text-sm text-[#4D5048] inline-flex items-start sm:items-center gap-2">
                 <MousePointerClick className="w-4 h-4 text-[#3B5E0B] shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
                 <span>
-                  Select <strong className="text-[#171815]">Click here to view project</strong> on
-                  any card below to open the live project or inspect the full preview.
+                  Use <strong className="text-[#171815]">Click here to see...</strong> on any card
+                  below to open the live project or inspect the full preview.
                 </span>
               </p>
             </div>
@@ -299,7 +308,7 @@ export function ServiceWorkPage({
                             rel="noopener noreferrer"
                             className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#171815] hover:text-[#3B5E0B] underline underline-offset-4 decoration-[#A3E635] decoration-2 break-all transition-colors min-h-[36px]"
                           >
-                            <span>Click here — {slot.projectLinkLabel}</span>
+                            <span>{formatClickHereLabel(slot.projectLinkLabel)}</span>
                             <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                           </a>
                         ) : (
@@ -308,7 +317,7 @@ export function ServiceWorkPage({
                             onClick={() => setPreviewSlot(slot)}
                             className="mt-1.5 inline-flex items-center gap-1.5 text-left text-sm font-semibold text-[#171815] hover:text-[#3B5E0B] underline underline-offset-4 decoration-[#A3E635] decoration-2 transition-colors min-h-[36px]"
                           >
-                            <span>Click here to open full project view</span>
+                            <span>Click here to see full project</span>
                             <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                           </button>
                         )}
@@ -330,13 +339,15 @@ export function ServiceWorkPage({
                           href={safeProjectUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="btn-3d-lime btn-3d-float flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold text-[#171815] bg-[#A3E635] hover:bg-[#93D826] rounded-xl sm:rounded-lg min-h-[46px] whitespace-nowrap"
+                          className="btn-3d-lime btn-3d-float flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold text-[#171815] bg-[#A3E635] hover:bg-[#93D826] rounded-xl sm:rounded-lg min-h-[46px] text-center"
                         >
                           <span
                             aria-hidden="true"
                             className="animate-sheen pointer-events-none absolute inset-y-0 left-0 w-14 bg-gradient-to-r from-transparent via-white/50 to-transparent"
                           />
-                          <span className="relative z-10">Click here to view project</span>
+                          <span className="relative z-10">
+                            {formatClickHereLabel(slot.projectLinkLabel)}
+                          </span>
                           <ExternalLink className="relative z-10 w-4 h-4 shrink-0" aria-hidden="true" />
                         </a>
 
@@ -360,7 +371,7 @@ export function ServiceWorkPage({
                           className="animate-sheen pointer-events-none absolute inset-y-0 left-0 w-14 bg-gradient-to-r from-transparent via-white/50 to-transparent"
                         />
                         <Eye className="relative z-10 w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span className="relative z-10">Click here to view project</span>
+                        <span className="relative z-10">Click here to see project</span>
                       </button>
                     )}
                   </div>
@@ -511,7 +522,9 @@ export function ServiceWorkPage({
                         aria-hidden="true"
                         className="animate-sheen pointer-events-none absolute inset-y-0 left-0 w-14 bg-gradient-to-r from-transparent via-white/50 to-transparent"
                       />
-                      <span className="relative z-10">{previewSlot.projectLinkLabel}</span>
+                      <span className="relative z-10">
+                        {formatClickHereLabel(previewSlot.projectLinkLabel)}
+                      </span>
                       <ExternalLink className="relative z-10 w-4 h-4 shrink-0" aria-hidden="true" />
                     </a>
                   ) : (

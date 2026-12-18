@@ -215,7 +215,7 @@ export const SERVICES_WITH_WORK: ServiceWithWork[] = [
         clientPlaceholder: '[Client Name Placeholder — Website Project]',
         imagePlaceholderLabel: 'Project Picture Placeholder',
         imageInstructions: 'Upload a screenshot in Owner Admin or add an image URL.',
-        projectLinkLabel: 'Visit live website',
+        projectLinkLabel: 'Click here to see live website',
         projectLinkPlaceholder: '[Website Link Placeholder — e.g. https://clientwebsite.com]',
         descriptionPlaceholder:
           '[Project Summary Placeholder: Explain what the client needed and the website pages you built.]',
@@ -228,7 +228,7 @@ export const SERVICES_WITH_WORK: ServiceWithWork[] = [
         clientPlaceholder: '[Client Name Placeholder — Website or Walkthrough]',
         imagePlaceholderLabel: 'Project Picture / Thumbnail Placeholder',
         imageInstructions: 'Upload a screenshot or video cover picture in Owner Admin.',
-        projectLinkLabel: 'Watch video or open link',
+        projectLinkLabel: 'Click here to see walkthrough',
         projectLinkPlaceholder: '[Video / YouTube / Live Link Placeholder — paste any URL]',
         descriptionPlaceholder:
           '[Project Summary Placeholder: Describe the project or walkthrough shown in the link.]',
@@ -254,7 +254,7 @@ export const SERVICES_WITH_WORK: ServiceWithWork[] = [
         clientPlaceholder: '[Client Name Placeholder — Sales Page / Funnel]',
         imagePlaceholderLabel: 'Funnel Picture Placeholder',
         imageInstructions: 'Upload a screenshot of the sales page in Owner Admin.',
-        projectLinkLabel: 'Open sales funnel',
+        projectLinkLabel: 'Click here to see sales funnel',
         projectLinkPlaceholder: '[Funnel Link Placeholder — e.g. https://offerpage.com]',
         descriptionPlaceholder:
           '[Project Summary Placeholder: Describe the offer page, lead capture, or booking flow you built.]',
@@ -267,7 +267,7 @@ export const SERVICES_WITH_WORK: ServiceWithWork[] = [
         clientPlaceholder: '[Client Name Placeholder — Funnel Walkthrough]',
         imagePlaceholderLabel: 'Funnel Thumbnail Picture Placeholder',
         imageInstructions: 'Upload a cover picture or preview screenshot in Owner Admin.',
-        projectLinkLabel: 'Watch demo video',
+        projectLinkLabel: 'Click here to see demo video',
         projectLinkPlaceholder: '[YouTube or Video Link Placeholder — paste any URL]',
         descriptionPlaceholder:
           '[Project Summary Placeholder: Explain the customer journey highlighted in this video or link.]',
@@ -293,7 +293,7 @@ export const SERVICES_WITH_WORK: ServiceWithWork[] = [
         clientPlaceholder: '[Client Name Placeholder — Google Business Profile]',
         imagePlaceholderLabel: 'Profile Screenshot Placeholder',
         imageInstructions: 'Upload an approved listing screenshot in Owner Admin.',
-        projectLinkLabel: 'View Google listing',
+        projectLinkLabel: 'Click here to see Google listing',
         projectLinkPlaceholder: '[Google Maps / Profile Link Placeholder — paste listing URL]',
         descriptionPlaceholder:
           '[Project Summary Placeholder: Describe the profile setup, categories, photos, and service list improvements.]',
@@ -306,7 +306,7 @@ export const SERVICES_WITH_WORK: ServiceWithWork[] = [
         clientPlaceholder: '[Client Name Placeholder — Local Search Setup]',
         imagePlaceholderLabel: 'Listing Picture / Thumbnail Placeholder',
         imageInstructions: 'Upload a before/after snapshot in Owner Admin.',
-        projectLinkLabel: 'Watch video or open link',
+        projectLinkLabel: 'Click here to see walkthrough',
         projectLinkPlaceholder: '[YouTube / Case Study Link Placeholder — paste any URL]',
         descriptionPlaceholder:
           '[Project Summary Placeholder: Explain the local search improvements shown in this project.]',
@@ -332,7 +332,7 @@ export const SERVICES_WITH_WORK: ServiceWithWork[] = [
         clientPlaceholder: '[Client Name Placeholder — Online Storefront]',
         imagePlaceholderLabel: 'Storefront Picture Placeholder',
         imageInstructions: 'Upload a screenshot of the ecommerce store in Owner Admin.',
-        projectLinkLabel: 'Visit online store',
+        projectLinkLabel: 'Click here to see online store',
         projectLinkPlaceholder: '[Store Link Placeholder — e.g. https://clientstore.com]',
         descriptionPlaceholder:
           '[Project Summary Placeholder: Describe the product catalog, collections, and mobile checkout you built.]',
@@ -345,7 +345,7 @@ export const SERVICES_WITH_WORK: ServiceWithWork[] = [
         clientPlaceholder: '[Client Name Placeholder — Store Walkthrough]',
         imagePlaceholderLabel: 'Store Demo Picture Placeholder',
         imageInstructions: 'Upload a cover image of the checkout flow in Owner Admin.',
-        projectLinkLabel: 'Watch store demo',
+        projectLinkLabel: 'Click here to see store demo',
         projectLinkPlaceholder: '[YouTube or Video Link Placeholder — paste any URL]',
         descriptionPlaceholder:
           '[Project Summary Placeholder: Note what shoppers experience in this store walkthrough.]',
@@ -371,7 +371,7 @@ export const SERVICES_WITH_WORK: ServiceWithWork[] = [
         clientPlaceholder: '[Client Name Placeholder — Digital Campaign]',
         imagePlaceholderLabel: 'Campaign Picture Placeholder',
         imageInstructions: 'Upload a campaign creative or ad visual in Owner Admin.',
-        projectLinkLabel: 'View campaign',
+        projectLinkLabel: 'Click here to see campaign',
         projectLinkPlaceholder: '[Campaign / Post / Landing Link Placeholder — paste any URL]',
         descriptionPlaceholder:
           '[Project Summary Placeholder: Describe the campaign audience, channels used, and messaging.]',
@@ -384,7 +384,7 @@ export const SERVICES_WITH_WORK: ServiceWithWork[] = [
         clientPlaceholder: '[Client Name Placeholder — Video Ad / Reel]',
         imagePlaceholderLabel: 'Video Ad Picture / Thumbnail Placeholder',
         imageInstructions: 'Upload a cover picture from the campaign video in Owner Admin.',
-        projectLinkLabel: 'Watch video on YouTube / web',
+        projectLinkLabel: 'Click here to see video',
         projectLinkPlaceholder: '[YouTube or Video Link Placeholder — paste any URL]',
         descriptionPlaceholder:
           '[Project Summary Placeholder: Summarize the promo video or campaign breakdown linked here.]',

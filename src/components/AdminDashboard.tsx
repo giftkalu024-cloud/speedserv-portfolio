@@ -534,7 +534,7 @@ export function AdminDashboard({
           imagePlaceholderLabel: 'Project Picture',
           imageInstructions: 'Upload a project screenshot or cover photo.',
           projectUrl: '',
-          projectLinkLabel: 'View live project',
+          projectLinkLabel: 'Click here to see live project',
           projectLinkPlaceholder: 'https://...',
           videoUrl: '',
           descriptionPlaceholder: 'Briefly explain what you built or improved for this client.',
